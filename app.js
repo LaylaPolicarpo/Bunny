@@ -23,6 +23,7 @@ const EK=Object.keys(EM),ERE=new RegExp('('+EK.map(k=>k.replace(/[()*+?.\\^$|]/g
 const rich=t=>String(t).split(ERE).map(p=>EM[p]?`<span role="img" aria-label="${esc(p)}">${EM[p]}</span>`:esc(p)).join('');
 const gid=t=>(/^https:\/\/(?:www\.)?giphy\.com\/gifs\/(?:[\w-]*-)?([A-Za-z0-9]{6,40})\/?$/.exec(t)||/^https:\/\/media\d*\.giphy\.com\/media\/([A-Za-z0-9]{6,40})\/[\w.-]+$/.exec(t)||[])[1];
 const gimg=i=>`<img class="gif" alt="GIF" loading="lazy" src="https://media.giphy.com/media/${i}/${still?'200_s':'200'}.gif">`;
+const fid=t=>(/^fig:([0-9a-f-]{36})$/.exec(t)||[])[1];
 const COL=['#ffe9f1','#ff8fb8','#d7b4ff','#9ccaff','#a3eba9','#ffb78c','#ff9292','#f3e38c'];
 const pic=p=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img||'')?`<img alt="" src="${p.img}">`:S(64,AV[p.av]||AV[0]);
 
@@ -79,7 +80,7 @@ function drawLog(stick){const L=$('log');if(!open)return;const end=stick||L.scro
   const h=ms.length?ms.map(m=>{const w=mine(m)?P:who(m.a),n=rich(w.nick),bad=m.bad?` Não enviada.<button data-r="${esc(m.i)}">Tentar de novo</button>`:'';
     if(m.k==='n')return `<p class="m x">${mine(m)?'Você chamou a atenção.':n+' chamou a sua atenção!'}${bad}</p>`;
     if(m.k==='w')return `<p class="m x">${mine(m)?'Você':n} mandou: ${esc(FX[m.x]||'uma cena')}${FX[m.x]?`<button data-w="${esc(m.x)}">Ver</button>`:''}${bad}</p>`;
-    return `<p class="m" style="color:${COL[w.col]||COL[0]}"><small>${n} diz (${hm(m.t)}):</small>${gid(m.x)?gimg(gid(m.x)):rich(m.x)}${bad}</p>`}).join(''):`<p class="m"><small>Nenhuma mensagem ainda. Diga oi!</small></p>`;
+    return `<p class="m" style="color:${COL[w.col]||COL[0]}"><small>${n} diz (${hm(m.t)}):</small>${gid(m.x)?gimg(gid(m.x)):fid(m.x)?fimg(fid(m.x)):rich(m.x)}${bad}</p>`}).join(''):`<p class="m"><small>Nenhuma mensagem ainda. Diga oi!</small></p>`;
   if(L._h!==h||L._c!==open){L.innerHTML=h;L._h=h;L._c=open}if(end)L.scrollTop=L.scrollHeight}
 function drawTy(){let t='';if(open===BOT)t=botTy?BP.nick:'';else if(open===ALL)t=[...grpTy.keys()].filter(i=>i!==me&&!blk.has(i)&&people.has(i)).map(i=>who(i).nick).join(', ');else if(open&&dmTy)t=who(open).nick;$('ty').innerHTML=t?rich(t)+' está digitando…':''}
 let q=0;const paint=()=>{if(q||!started)return;q=requestAnimationFrame(()=>{q=0;if(open&&!document.hidden)mark(open);$('chat').classList.toggle('none',!open);drawList();drawTabs();drawAdd();drawHead();drawTy()})};
@@ -99,7 +100,7 @@ function toast(c,html){const b=document.createElement('button');b.innerHTML=`<sp
 function arrive(c,m){if(mine(m)||!vis(c,m)||(c!==BOT&&quiet(c)))return;const n=rich(who(m.a).nick);
   if(m.k==='n'){if(!seen(c)&&c!==open)go(c);shake()}
   else if(m.k==='w'){if(open===c)scene(m.x);else{snd.msg();toast(c,`${n} mandou uma cena`)}}
-  else{snd.msg();if(!seen(c))toast(c,gid(m.x)?`${n} mandou um GIF`:`<b>${n} diz:</b><br>${rich(m.x.slice(0,80))}`)}}
+  else{snd.msg();if(!seen(c))toast(c,gid(m.x)?`${n} mandou um GIF`:fid(m.x)?`${n} mandou uma figurinha`:`<b>${n} diz:</b><br>${rich(m.x.slice(0,80))}`)}}
 
 /* ---------- sending ---------- */
 function put(c,m){get(c).set(m.i,m);if(c===BOT)return botReply(m);push(c,m)}
@@ -108,7 +109,7 @@ async function push(c,m){delete m.bad;
   if(error?.code==='42501'){m.bad=true;say('Vocês precisam ser amigos para conversar. Mande um pedido de amizade.')}else if(error&&error.code!=='23505'){m.bad=true;say('Sem conexão com a turma. Sua mensagem ficou guardada para tentar de novo.')}else say('');drawLog()}
 function emit(k,x=''){if(!open)return;if(open!==BOT&&!db)return say('Ainda sem conexão com a turma. Tente em instantes.');
   put(open,{i:uid(),t:Date.now(),k,x,a:open===BOT?'eu':me});typing(false);drawLog(true);paint()}
-function botReply(m){const r=m.k==='n'?['n','']:m.k==='w'?['w',Object.keys(FX)[Math.random()*3|0]]:['t',/oi|olá|ola/i.test(m.x)?'Oi! Tenta me chamar a atenção :P':`Recebi "${m.x.slice(0,120)}" ;) Agora me manda uma cena!`];if(gid(m.x))r[1]='Adorei esse GIF :D';
+function botReply(m){const r=m.k==='n'?['n','']:m.k==='w'?['w',Object.keys(FX)[Math.random()*3|0]]:['t',/oi|olá|ola/i.test(m.x)?'Oi! Tenta me chamar a atenção :P':`Recebi "${m.x.slice(0,120)}" ;) Agora me manda uma cena!`];if(gid(m.x))r[1]='Adorei esse GIF :D';if(fid(m.x))r[1]='Que figurinha linda! <3';
   botTy=true;paint();setTimeout(()=>{botTy=false;const g={i:'b'+Date.now(),t:Date.now(),k:r[0],x:r[1],a:BOT};get(BOT).set(g.i,g);arrive(BOT,g);drawLog();paint()},1300)}
 let tt,isTy=false;function typing(on){clearTimeout(tt);const w=!!on&&st!=='off'&&!!open&&open!==BOT;if(w!==isTy){isTy=w;if(open===ALL)room?.send({type:'broadcast',event:'ty',payload:{id:me,on:w}});else dm?.send({type:'broadcast',event:'ty',payload:{on:w}})}if(w)tt=setTimeout(()=>typing(false),3500)}
 let dT;function joinDm(){if(dm){sb.removeChannel(dm);dm=null}dmTy=false;isTy=false;if(!db||!open||open===ALL||open===BOT)return;
@@ -201,7 +202,7 @@ $('enter').onsubmit=async e=>{e.preventDefault();const b=$('goB'),email=$('mail'
     if(!msg){st=$('st0').value;$('pw').value='';if(await enter())snd.in()}
   }catch{msg='Sem conexão. Confira sua internet.'}
   b.disabled=false;$('err').textContent=msg};
-$('out').onclick=async()=>{await pushOff();store.set('push',null);store.set('abas',[]);if(db)await sb.rpc('bater',{p_sessao:sess,p_status:'off'}).then(()=>{},()=>{});await sb.auth.signOut({scope:'local'});location.reload()};
+$('out').onclick=async()=>{await pushOff();store.set('push',null);store.set('abas',[]);try{await caches.delete('figurinhas-v1')}catch{}if(db)await sb.rpc('bater',{p_sessao:sess,p_status:'off'}).then(()=>{},()=>{});await sb.auth.signOut({scope:'local'});location.reload()};
 addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||webkitAudioContext)();ac.state==='suspended'&&ac.resume()}catch{}});
 $('list').onclick=async e=>{if(await act(e))return;const b=e.target.closest('[data-c]');if(b)go(b.dataset.c)};
 /* amigos, bloqueio e silencio */
@@ -226,17 +227,80 @@ addEventListener('pagehide',()=>{if(!db||!tok)return;try{fetch('https://htkodjpx
 addEventListener('pageshow',e=>{if(e.persisted)beat()});
 $('back').onclick=()=>{typing(false);open=null;joinDm();$('app').classList.remove('open');paint()};
 $('st').onchange=e=>{st=e.target.value;auto=false;setSt();drawMe()};
-$('log').onclick=e=>{const w=e.target.dataset.w,r=e.target.dataset.r;if(w)scene(w);if(r&&open&&get(open).has(r))push(open,get(open).get(r))};
+$('log').onclick=e=>{const f=e.target.closest('[data-fig]');if(f)return keepFig(f.dataset.fig);const w=e.target.dataset.w,r=e.target.dataset.r;if(w)scene(w);if(r&&open&&get(open).has(r))push(open,get(open).get(r))};
 $('send').onsubmit=e=>{e.preventDefault();const t=$('txt').value.trim();if(!t||!open)return;if(open!==BOT&&!db)return say('Ainda sem conexão com a turma. Tente em instantes.');emit('t',t);$('txt').value='';drafts[open]='';$('txt').focus()};
 $('txt').oninput=()=>{drafts[open]=$('txt').value;typing(!!$('txt').value)};
 $('txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();$('send').requestSubmit()}};
-const pops=[['bEmo','emos'],['bFx','fxs'],['opt','opts'],['bGif','gifs']],pop=(id)=>pops.forEach(([b,p])=>{const on=p===id&&$(p).hidden;$(p).hidden=!on;$(b).setAttribute('aria-expanded',on)});
+const pops=[['bEmo','emos'],['bFx','fxs'],['opt','opts'],['bGif','gifs'],['bFig','figsP']],pop=(id)=>pops.forEach(([b,p])=>{const on=p===id&&$(p).hidden;$(p).hidden=!on;$(b).setAttribute('aria-expanded',on)});
 pops.slice(0,2).forEach(([b,p])=>$(b).onclick=()=>pop(p));
 $('bEmo').innerHTML=EM[':)'];
 $('emos').innerHTML=EK.map(k=>`<button type="button" data-e="${esc(k)}" aria-label="${esc(k)}" title="${esc(k)}">${EM[k]}</button>`).join('');
 $('emos').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const t=$('txt');t.setRangeText(b.dataset.e+' ',t.selectionStart,t.selectionEnd,'end');drafts[open]=t.value;pop();t.focus()};
 $('fxs').innerHTML=Object.entries(FX).map(([k,n])=>`<button type="button" data-f="${k}">${n}</button>`).join('');
 $('fxs').onclick=e=>{const k=e.target.dataset.f;if(k){pop();if(open===BOT||db)scene(k);emit('w',k)}};
+/* ---------- figurinhas ---------- */
+const figs=new Map(),want=new Set(),okFig=x=>typeof x==='string'&&/^data:image\/(webp|png);base64,[A-Za-z0-9+/]+=*$/.test(x);let minhas=null,edt=false,wT;
+const figC=()=>caches.open('figurinhas-v1');
+function fimg(i){const f=figs.get(i);if(f===undefined){needFig(i);return '<span class="fig wait" role="img" aria-label="Carregando figurinha"></span>'}
+  return f?`<button type="button" class="figB" data-fig="${i}" aria-label="Figurinha"><img class="fig" alt="" src="${f}"></button>`:'<i>Figurinha indisponível</i>'}
+function needFig(i){if(figs.has(i))return;want.add(i);clearTimeout(wT);wT=setTimeout(loadFigs,30)}
+async function loadFigs(){if(!db){wT=setTimeout(loadFigs,1500);return}let ids=[...want].slice(0,30);if(!ids.length)return;ids.forEach(i=>want.delete(i));
+  try{const c=await figC();for(const i of ids){const h=await c.match('fig/'+i);if(h){const x=await h.text();if(okFig(x))figs.set(i,x)}}}catch{}
+  const falta=ids.filter(i=>!figs.has(i));
+  if(falta.length){const {data,error}=await sb.rpc('pegar_figurinhas',{p_ids:falta});
+    if(error)falta.forEach(i=>want.add(i));else{falta.forEach(i=>figs.set(i,null));(data||[]).forEach(d=>{if(okFig(d.img)){figs.set(d.id,d.img);figC().then(c=>c.put('fig/'+d.id,new Response(d.img))).catch(()=>{})}})}}
+  drawLog();drawFigs();if(want.size)wT=setTimeout(loadFigs,falta.some(i=>want.has(i))?5000:0)}
+function drawFigs(){if($('figsP').hidden)return;const l=minhas||[];$('fEd').hidden=!l.length;$('fEd').textContent=edt?'Pronto':'Apagar';
+  $('figM').textContent=minhas===null?'Carregando…':l.length?(edt?'Toque na figurinha que quer apagar.':''):'Você ainda não tem figurinhas. Crie a primeira!';
+  $('figL').innerHTML=l.map(i=>{const f=figs.get(i);if(f===undefined)needFig(i);return `<button type="button" class="${edt?'del':''}" data-s="${i}" aria-label="${edt?'Apagar':'Enviar'} figurinha">${f?`<img alt="" src="${f}">`:''}</button>`}).join('')}
+async function loadMine(){const {data,error}=await sb.rpc('minhas_figurinhas');if(error){$('figM').textContent='Não consegui carregar agora. Tente de novo.';return}minhas=data.map(x=>typeof x==='string'?x:x.minhas_figurinhas);drawFigs()}
+$('bFig').onclick=()=>{edt=false;pop('figsP');if($('figsP').hidden)return;if(!db){$('figM').textContent='Ainda sem conexão com a turma.';return}drawFigs();if(!minhas)loadMine()};
+$('fEd').onclick=()=>{edt=!edt;drawFigs()};
+$('figL').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=b.dataset.s;if(!edt){if(open){pop();emit('t','fig:'+i)}return}
+  confirmar('Apagar essa figurinha da sua coleção? Ela continua nas conversas em que já foi enviada.','Apagar',async()=>{const {error}=await sb.rpc('guardar_figurinha',{p_id:i,p_guardar:false});if(error)return say('Não consegui apagar agora. Tente de novo.');minhas=minhas.filter(x=>x!==i);if(!minhas.length)edt=false;drawFigs()})};
+async function keepFig(i){if(!db)return;if(!minhas)await loadMine();if(!minhas||minhas.includes(i))return;
+  confirmar('Guardar essa figurinha na sua coleção?','Guardar',async()=>{const {error}=await sb.rpc('guardar_figurinha',{p_id:i,p_guardar:true});if(error)return say(error.message==='limite'?'Sua coleção está cheia (100). Apague alguma para guardar outra.':'Não consegui guardar agora. Tente de novo.');minhas.unshift(i)})}
+
+/* editor de recorte */
+const CW=480,K=$('cut'),kx=K.getContext('2d');let ci=null,cz=1,cx=0,cy=0,cm='livre',pts=[],done=false,drag=null;
+function shape(){const P2=new Path2D(),c=CW/2;
+  if(cm==='circulo')P2.arc(c,c,c-14,0,7);
+  else if(cm==='coracao'){const s=CW/24*.95,o=(CW-24*s)/2;P2.addPath(new Path2D('M12 21.500C3 14.500 1.200 10 1.800 7 3 1.500 9.500 1.500 12 6.200 14.500 1.500 21 1.500 22.200 7 22.800 10 21 14.500 12 21.500Z'),new DOMMatrix([s,0,0,s,o,o]))}
+  else if(cm==='estrela'){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?c*.5:c-10;P2.lineTo(c+Math.cos(a)*q,c+16+Math.sin(a)*q)}P2.closePath()}
+  else if(cm==='inteira')P2.rect(0,0,CW,CW);
+  else{pts.forEach(([x,y])=>P2.lineTo(x,y));if(done)P2.closePath()}
+  return P2}
+const place2=()=>{const f=Math.min(CW/ci.width,CW/ci.height),g=cm==='livre'||cm==='inteira'?f:Math.max(CW/ci.width,CW/ci.height),w=ci.width*g*cz,h=ci.height*g*cz;return [CW/2-w/2+cx,CW/2-h/2+cy,w,h]};
+function drawCut(){if(!ci)return;kx.clearRect(0,0,CW,CW);const a=place2(),cutd=cm!=='livre'||done;
+  kx.globalAlpha=cutd&&cm!=='inteira'?.22:1;kx.drawImage(ci,...a);kx.globalAlpha=1;const sh=shape();
+  if(cutd){kx.save();kx.clip(sh);kx.drawImage(ci,...a);kx.restore()}
+  if(cm!=='inteira'&&(cutd||pts.length>1)){kx.lineJoin='round';kx.lineWidth=7;kx.strokeStyle='#2b0b1b';kx.stroke(sh);kx.lineWidth=4;kx.strokeStyle=$('cBor').checked&&cutd?'#fff':'#ff86b0';kx.stroke(sh)}
+  $('cSave').disabled=!cutd;$('cRe').hidden=!(cm==='livre'&&done);
+  $('cM').textContent=cm==='livre'?(done?'Gostou? É só salvar. Se não, refaça o contorno.':'Passe o dedo em volta do que você quer recortar.'):cm==='inteira'?'Usa a imagem toda. Se ela já tiver fundo transparente, ele é mantido.':'Arraste a foto e use o zoom para encaixar.'}
+const kp=e=>{const b=K.getBoundingClientRect();return [Math.max(0,Math.min(CW,(e.clientX-b.left)*CW/b.width)),Math.max(0,Math.min(CW,(e.clientY-b.top)*CW/b.height))]};
+K.onpointerdown=e=>{if(!ci)return;e.preventDefault();try{K.setPointerCapture(e.pointerId)}catch{}const q=kp(e);if(cm==='livre'){pts=[q];done=false}drag=[q[0]-cx,q[1]-cy];drawCut()};
+K.onpointermove=e=>{if(!drag)return;const q=kp(e);if(cm==='livre'){const l=pts.at(-1);if(Math.hypot(q[0]-l[0],q[1]-l[1])>4)pts.push(q)}else{cx=q[0]-drag[0];cy=q[1]-drag[1]}drawCut()};
+K.onpointerup=K.onpointercancel=()=>{if(!drag)return;drag=null;if(cm==='livre'){let a=0;pts.forEach(([x,y],i)=>{const [u,v]=pts[(i+1)%pts.length];a+=x*v-u*y});done=pts.length>7&&Math.abs(a)/2>1500;if(!done)pts=[]}drawCut()};
+$('cZ').oninput=e=>{const n=+e.target.value;cx*=n/cz;cy*=n/cz;cz=n;pts=[];done=false;drawCut()};
+$('cBor').onchange=drawCut;$('cRe').onclick=()=>{pts=[];done=false;drawCut()};
+$('cMd').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;cm=b.dataset.m;cx=cy=0;cz=1;$('cZ').value=1;pts=[];done=false;$('cMd').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawCut()};
+$('cX').onclick=()=>$('corte').close();
+$('fNew').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
+  im.onload=()=>{const q=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,im.naturalWidth*q|0);c.height=Math.max(1,im.naturalHeight*q|0);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ci=c;pop();$('cE').textContent='';$('cMd').querySelector('[data-m=livre]').click();$('corte').showModal()};
+  im.onerror=()=>{URL.revokeObjectURL(u);$('figM').textContent='Não consegui abrir essa imagem. Tente uma foto em JPG ou PNG.'};im.src=u};
+function makeFig(){const mk=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  const A=mk(CW),a=A.getContext('2d',{willReadFrequently:true});a.clip(shape());a.drawImage(ci,...place2());
+  const d=a.getImageData(0,0,CW,CW).data;let x0=CW,y0=CW,x1=-1,y1=-1;for(let y=0;y<CW;y++)for(let x=0;x<CW;x++)if(d[(y*CW+x)*4+3]>12){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return null;const w=x1-x0+1,h=y1-y0+1,b=$('cBor').checked?9:0,B=mk(w+b*2+2,h+b*2+2),c=B.getContext('2d');
+  if(b){const T=mk(CW),t=T.getContext('2d');t.drawImage(A,0,0);t.globalCompositeOperation='source-in';t.fillStyle='#fff';t.fillRect(0,0,CW,CW);for(let i=0;i<32;i++){const g=i*Math.PI/16;c.drawImage(T,x0,y0,w,h,b+1+Math.cos(g)*b,b+1+Math.sin(g)*b,w,h)}}
+  c.drawImage(A,x0,y0,w,h,b+1,b+1,w,h);
+  for(const m of [320,270,220,170,120]){const k=Math.min(1,m/Math.max(B.width,B.height)),o=mk(Math.max(1,B.width*k|0),Math.max(1,B.height*k|0)),z=o.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(B,0,0,o.width,o.height);const u=o.toDataURL('image/webp',.86);if(u.length<=200000)return u}
+  return null}
+$('cSave').onclick=async()=>{const b=$('cSave');b.disabled=true;$('cE').textContent='Salvando…';const u=makeFig();if(!u){$('cE').textContent='Esse recorte ficou vazio. Tente de novo.';b.disabled=false;return}
+  const {data,error}=await sb.rpc('criar_figurinha',{p_img:u});b.disabled=false;
+  if(error){$('cE').textContent=error.message==='limite'?'Sua coleção está cheia (100). Apague alguma para criar outra.':'Não consegui salvar agora. Tente de novo.';return}
+  figs.set(data,u);minhas?minhas.unshift(data):await loadMine();$('corte').close();if($('figsP').hidden)pop('figsP');drawFigs()};
+
 /* GIFs do GIPHY: a busca sai direto do navegador, como o GIPHY pede */
 let gKey,gN=0,gT;
 async function gifs(q){const n=++gN,G=$('gifL'),m=t=>{$('gifM').textContent=t;$('gifM').hidden=!t};m('Carregando…');

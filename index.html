@@ -113,6 +113,15 @@ label{display:block;font-size:14px;margin:12px 0 4px}
 .m button{min-height:32px;font-size:13px;margin-left:6px}
 [role=img] svg{width:1.4em;height:1.4em;vertical-align:-.35em}
 .gif{display:block;height:180px;max-width:100%;object-fit:contain;object-position:left;border-radius:12px;margin-top:4px}
+.fig{display:block;max-width:150px;max-height:150px;margin-top:4px}.fig.wait{width:110px;height:110px;border-radius:14px;background:#3b1826}.m .figB,.m .figB:hover{background:none;border:0;box-shadow:none;padding:0;margin:0;min-height:0;border-radius:0;display:block}
+.sm{display:none}@media(max-width:480px){.lg{display:none}.sm{display:inline}}
+#figsP{display:block;max-width:420px}.figT{display:flex;gap:8px;margin-bottom:6px;position:relative}.figT #fNew{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.btn{flex:1;margin:0;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:22px;border:1px solid #7a2f4a;background:linear-gradient(#ffc0d5 0%,#ff93b7 48%,#f0709c 52%,#ff9dbe 100%);color:#2b0b1b;font-weight:700;font-size:15px;cursor:pointer}.figT #fNew:focus-visible~*{outline:0}.figT:has(#fNew:focus-visible) .btn{outline:3px solid #ffb3cc}
+#figM{font-size:14px;color:var(--soft);margin:4px}#figM:empty{display:none}
+#figL{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:min(300px,38vh);overflow-y:auto}#figL button,#figL button:hover{background:#2f1520;border:1px solid var(--line);box-shadow:none;border-radius:12px;padding:5px;aspect-ratio:1;min-height:0}#figL img{width:100%;height:100%;object-fit:contain;display:block}#figL .del{border:2px solid #ff4545}
+#cut{display:block;width:100%;max-width:min(360px,46vh);margin:12px auto 0;aspect-ratio:1;border-radius:16px;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#2f1520 0 25%,#241018 0 50%) 0 0/26px 26px}
+#cMd{display:flex;gap:6px;overflow-x:auto;padding:3px 2px 6px;margin-top:10px}#cMd button{flex:none;font-size:14px;padding:0 13px;min-height:40px}#cMd [aria-pressed=true]{background:linear-gradient(#ffc0d5,#f58fb1)}
+#cM{font-size:14px;margin:8px 2px 0;color:#ffc0d5;text-align:center}#cE{font-size:14px;margin:8px 2px 0;min-height:20px}.cR{display:flex;align-items:center;gap:12px;margin-top:8px}.cR label{margin:0}.cR input[type=range]{flex:1;padding:0;border:0;background:none;box-shadow:none;accent-color:#ff86b0}.cR input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#ff86b0;margin:0 8px 0 0;vertical-align:-5px}
 #gifs{display:block;max-width:420px}#gifF{margin:0 0 8px}#gifM{font-size:14px;color:var(--soft);margin:4px 4px 8px}
 #gifS{max-height:min(300px,38vh);overflow-y:auto;overscroll-behavior:contain}#gifL{columns:3;column-gap:6px}
 #gifL button{display:block;width:100%;padding:0;min-height:40px;margin:0 0 6px;border:0;border-radius:9px;overflow:hidden;background:#3b1826;box-shadow:none;break-inside:avoid}#gifL img{display:block;width:100%}
@@ -177,11 +186,13 @@ dialog .in{padding:4px 18px 18px;overflow:auto}
     <div id="ty"></div>
     <div id="tools">
       <button id="bEmo" type="button" aria-expanded="false" aria-label="Emoticons"></button>
+      <button id="bFig" type="button" aria-expanded="false" aria-label="Figurinhas" title="Figurinhas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v10l-7 7H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="#ff86b0" stroke="#2b0b1b" stroke-width="1.600" stroke-linejoin="round"/><path d="M21 14h-6a1 1 0 0 0-1 1v6Z" fill="#fff" stroke="#2b0b1b" stroke-width="1.600" stroke-linejoin="round"/><circle cx="9" cy="9" r="1.300" fill="#2b0b1b"/><circle cx="15" cy="9" r="1.300" fill="#2b0b1b"/><path d="M8.500 12.500q3 2.600 5 .600" fill="none" stroke="#2b0b1b" stroke-width="1.600" stroke-linecap="round"/></svg></button>
       <button id="bGif" type="button" aria-expanded="false">GIF</button>
       <button id="bFx" type="button" aria-expanded="false">Cenas</button>
-      <button id="bNud" type="button">Chamar a atenção</button>
+      <button id="bNud" type="button" aria-label="Chamar a atenção"><span class="lg">Chamar a atenção</span><span class="sm">Atenção!</span></button>
       <div class="pop" id="emos" hidden></div>
       <div class="pop" id="fxs" hidden></div>
+      <div class="pop" id="figsP" hidden><div class="figT"><label class="btn go" for="fNew">Criar figurinha</label><input id="fNew" type="file" accept="image/*"><button type="button" id="fEd" hidden>Apagar</button></div><p id="figM" role="status"></p><div id="figL"></div></div>
       <div class="pop" id="gifs" hidden><form id="gifF"><input id="gifQ" type="search" maxlength="50" placeholder="Buscar GIF" aria-label="Buscar GIF" autocomplete="off" enterkeyhint="search"></form><p id="gifM" role="status" hidden></p><div id="gifS"><div id="gifL"></div></div><a id="gifP" href="https://giphy.com" target="_blank" rel="noopener">Powered By GIPHY</a></div>
     </div>
     <form id="send"><textarea id="txt" maxlength="1000" aria-label="Mensagem" placeholder="Escreva uma mensagem"></textarea><button class="go">Enviar</button></form>
@@ -193,6 +204,12 @@ dialog .in{padding:4px 18px 18px;overflow:auto}
 <dialog id="add" class="win"><div class="bar"><span style="flex:1">Adicionar amigo</span><button type="button" id="addX" style="min-height:36px">Fechar</button></div><div class="in">
   <form id="addF"><label for="addE">E-mail que a pessoa usa no /bunny</label><input id="addE" type="email" required autocomplete="off"><button class="go" style="width:100%;margin-top:10px">Enviar pedido</button></form>
   <p id="addM" role="status"></p><div id="addL"></div></div></dialog>
+<dialog id="corte" class="win"><div class="bar"><span style="flex:1">Criar figurinha</span><button type="button" id="cX" style="min-height:36px">Fechar</button></div><div class="in">
+  <canvas id="cut" width="480" height="480" role="img" aria-label="Foto para recortar"></canvas><p id="cM"></p>
+  <div id="cMd"><button type="button" data-m="livre" aria-pressed="true">Contorno livre</button><button type="button" data-m="circulo" aria-pressed="false">Círculo</button><button type="button" data-m="coracao" aria-pressed="false">Coração</button><button type="button" data-m="estrela" aria-pressed="false">Estrela</button><button type="button" data-m="inteira" aria-pressed="false">Imagem inteira</button></div>
+  <div class="cR"><label for="cZ">Zoom</label><input id="cZ" type="range" min="1" max="4" step="0.05" value="1"></div>
+  <div class="cR"><label><input id="cBor" type="checkbox" checked>Borda branca</label><button type="button" id="cRe" hidden style="margin-left:auto">Refazer</button></div>
+  <p id="cE" role="status"></p><button type="button" id="cSave" class="go" style="width:100%" disabled>Salvar figurinha</button></div></dialog>
 <dialog id="sure" class="win"><div class="bar">Tem certeza?</div><div class="in"><p id="sureT"></p><div class="row"><button type="button" id="sureN">Cancelar</button><button type="button" id="sureY" class="go">Sim</button></div></div></dialog>
 <dialog id="prof" class="win"><div class="bar">Meu perfil</div><form class="in" id="pf">
   <label>Imagem de exibição</label><div id="pics"></div>
