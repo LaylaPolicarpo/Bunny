@@ -75,9 +75,11 @@ label{display:block;font-size:14px;margin:12px 0 4px}
         <label for="nick0">Seu apelido</label><input id="nick0" maxlength="60" autocomplete="nickname">
       </div>
       <label for="mail">E-mail</label><input id="mail" type="email" required autocomplete="username">
-      <label for="pw">Senha</label><input id="pw" type="password" required minlength="8" maxlength="72" autocomplete="current-password">
+      <div id="recF" hidden><label for="recC">Código de recuperação</label><input id="recC" maxlength="30" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><small style="display:block;margin-top:6px;color:var(--soft);font-size:13px">Não tem o código? Peça um para quem te convidou para o /bunny.</small></div>
+      <label for="pw" id="pwL">Senha</label><input id="pw" type="password" required minlength="8" maxlength="72" autocomplete="current-password">
       <div id="stw"><label for="st0">Entrar como</label>
       <select id="st0"><option value="on">Online</option><option value="aw">Ausente</option><option value="bz">Ocupado</option><option value="off">Invisível</option></select></div>
+      <button type="button" id="fg">Esqueci minha senha</button>
       <p id="err" role="alert"></p>
       <button class="go" id="goB">Entrar</button>
       <button type="button" id="sw">Tenho um convite</button>
@@ -131,10 +133,17 @@ label{display:block;font-size:14px;margin:12px 0 4px}
 #tools>button{padding:0 11px;font-size:14px;display:flex;align-items:center;gap:7px}
 #tools svg{width:22px;height:22px;flex:none}
 .pop{position:absolute;bottom:100%;left:10px;right:10px;max-width:340px;background:var(--p-22121a);border:1px solid var(--p-8d5a6c);border-radius:12px;padding:8px;box-shadow:0 8px 22px #000c;display:flex;flex-wrap:wrap;gap:4px;z-index:3}
-.pop button{flex:1 0 auto}#emos button{flex:0 0 46px;padding:0}#emos svg{width:28px;height:28px;vertical-align:middle}
+.pop button{flex:1 0 auto}#emos{display:block;max-width:420px}#emT{display:flex;gap:4px;overflow-x:auto;padding:2px 2px 7px;scrollbar-width:none}#emT button{flex:0 0 40px;min-height:38px;padding:0;font-size:19px;border-radius:11px}#emT [aria-pressed=true]{background:linear-gradient(var(--p-ffc0d5),var(--p-f58fb1))}#emT svg{width:22px;height:22px;vertical-align:-4px}
+#emL{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:2px;max-height:min(250px,34vh);overflow-y:auto;overscroll-behavior:contain}#emL button,#emL button:hover{background:none;border:0;box-shadow:none;padding:0;min-height:44px;font-size:26px;line-height:1;border-radius:10px;color:var(--ink)}#emL button:active{background:var(--line)}#emL svg{width:29px;height:29px;vertical-align:middle}#emL .tip{grid-column:1/-1}
+#fxs{max-width:420px}.fxl{display:flex;flex-wrap:wrap;gap:5px;max-height:min(270px,38vh);overflow-y:auto;width:100%}
+#fg,#fg:hover{background:none;border:0;box-shadow:none;color:var(--hot);text-decoration:underline;font-size:14px;width:100%;margin-top:6px}
+.ct{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+#mc{width:min(330px,calc(100vw - 40px))}#mcP{display:flex;align-items:center;gap:13px;padding:10px 2px 12px}#mcP>span:last-child{flex:1}#mcP b,#mcP small{display:block}#mcP small{color:var(--soft);font-size:14px}#mcL{display:grid;gap:7px}
+.faixa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:var(--p-3b1826);border-bottom:1px solid var(--p-7a4256);font-size:14px}.faixa span{flex:1 1 100%}.faixa button{flex:1;font-size:14px}
+#codV{font:700 21px/1.4 "Courier New",monospace;text-align:center;background:var(--pale);border:2px dashed var(--hot);border-radius:12px;padding:14px 6px;margin:12px 0;user-select:all}
 #send .go{flex:none}#send{display:flex;gap:8px;padding:10px 12px}
 #txt{resize:none;height:54px}
-#fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}#fx svg{position:absolute}
+#fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}#fx svg,#fx>b{position:absolute;left:0;top:0;line-height:1}
 #chat{position:relative}
 #chat.none>:not(.bar){display:none!important}#chat.none::after{content:"Escolha alguém na lista para conversar.";margin:auto;padding:24px;color:var(--soft)}#chat.none #ttl{visibility:hidden}
 #tabs{display:flex;gap:5px;overflow-x:auto;padding:7px 10px 0;background:var(--pale);flex:none;scrollbar-width:none}
@@ -202,17 +211,18 @@ dialog .in{padding:4px 18px 18px;overflow:auto}
       <select id="st" aria-label="Meu status"><option value="on">Online</option><option value="aw">Ausente</option><option value="bz">Ocupado</option><option value="off">Invisível</option></select></div>
     </div>
     <div id="note" role="status">Conectando…</div>
+    <div id="recW" class="faixa" hidden><span>Crie seu código de recuperação, para não perder a conta se esquecer a senha.</span><button type="button" id="recY">Criar código</button><button type="button" id="recN">Agora não</button></div>
     <div id="push" hidden><span id="pushT"></span><button type="button" id="pushB">Ativar</button><button type="button" id="pushN" aria-label="Dispensar aviso">Agora não</button></div>
     <div id="addW"><button type="button" id="addB" aria-label="Adicionar amigo">+ Amigo</button><button type="button" id="gruB" aria-label="Criar grupo">+ Grupo</button><button type="button" id="lst" aria-label="Lista em uma linha" title="Lista em uma linha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><circle cx="4" cy="6" r="1.900" fill="currentColor"/><circle cx="4" cy="12" r="1.900" fill="currentColor"/><circle cx="4" cy="18" r="1.900" fill="currentColor"/></svg></button><button type="button" id="per" aria-label="Personalizar janela" title="Personalizar janela"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 3.500c-4 1-8.500 5.500-10.500 9l2.500 2.500c3.500-2 8-6.500 9-10.500Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 13.500c-2.500 0-4 1.500-4 4 0 1.500-1 2.500-2 3 4 1 8.500 0 8.500-4.500Z" fill="currentColor"/></svg></button></div>
     <div id="ordW" hidden><input id="bus" type="search" placeholder="Buscar" aria-label="Buscar na lista" autocomplete="off"><select id="ord" aria-label="Organizar a lista"><option value="status">Por status</option><option value="categoria">Por categoria</option></select></div>
     <div id="list"></div>
-    <p id="invite">Para chamar alguém, mande o link do app e o código de convite. Depois, adicione como amigo.</p>
+    <p id="invite">Para chamar alguém, mande o link do app e o código de convite. Depois, adicione como amigo. Segure o dedo em um contato para ver as opções.</p>
   </section>
   <section class="win" id="chat">
     <div class="bar"><button id="back">Voltar</button><span id="ttl" class="cut"></span></div>
     <nav id="tabs" aria-label="Conversas abertas" hidden></nav>
     <div id="who"><div id="wPic" class="pic"></div><div><b id="wNick" class="cut"></b><span id="wMsg"></span></div><button type="button" id="opt" aria-expanded="false">Opções</button>
-      <div class="pop" id="opts" hidden><button type="button" id="oFav">Favoritar</button><button type="button" id="oCat">Categoria</button><button type="button" id="oGru">Participantes</button><button type="button" id="oSil">Silenciar</button><button type="button" id="oBlo">Bloquear</button><button type="button" id="oRem">Remover amigo</button><button type="button" id="oSai">Sair do grupo</button></div></div>
+      <div class="pop" id="opts" hidden><button type="button" id="oFav">Favoritar</button><button type="button" id="oCat">Categoria</button><button type="button" id="oGru">Participantes</button><button type="button" id="oSil">Silenciar</button><button type="button" id="oBlo">Bloquear</button><button type="button" id="oRem">Remover amigo</button><button type="button" id="oSai">Sair do grupo</button><button type="button" id="oSen">Ajudar com a senha</button></div></div>
     <div id="log" aria-live="polite"></div>
     <div id="ty"></div>
     <div id="tools">
@@ -221,7 +231,7 @@ dialog .in{padding:4px 18px 18px;overflow:auto}
       <button id="bGif" type="button" aria-expanded="false">GIF</button>
       <button id="bFx" type="button" aria-expanded="false">Cenas</button>
       <button id="bNud" type="button" aria-label="Chamar a atenção" title="Chamar a atenção"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.200c-3.600 0-5.400 2.500-5.400 5.600 0 3.900-1.600 4.800-1.600 6.300h14c0-1.500-1.600-2.400-1.600-6.300 0-3.100-1.800-5.600-5.400-5.600Z" fill="#ff86b0" stroke="#2b0b1b" stroke-width="1.600" stroke-linejoin="round"/><path d="M9.700 18.300a2.400 2.400 0 0 0 4.600 0" fill="#fff" stroke="#2b0b1b" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 4.200V2.400M3.800 5.200A8 8 0 0 0 2 9.600M20.200 5.200A8 8 0 0 1 22 9.600" fill="none" stroke="#2b0b1b" stroke-width="1.700" stroke-linecap="round"/></svg></button>
-      <div class="pop" id="emos" hidden></div>
+      <div class="pop" id="emos" hidden><div id="emT" role="group" aria-label="Tipos de emoji"></div><div id="emL"></div></div>
       <div class="pop" id="fxs" hidden></div>
       <div class="pop" id="figsP" hidden><div class="figT"><label class="btn go" for="fNew">Criar figurinha</label><input id="fNew" type="file" accept="image/*"><button type="button" id="fEd" hidden>Apagar</button></div><p id="figM" role="status"></p><div id="figL"></div></div>
       <div class="pop" id="gifs" hidden><form id="gifF"><input id="gifQ" type="search" maxlength="50" placeholder="Buscar GIF" aria-label="Buscar GIF" autocomplete="off" enterkeyhint="search"></form><p id="gifM" role="status" hidden></p><div id="gifS"><div id="gifL"></div></div><a id="gifP" href="https://giphy.com" target="_blank" rel="noopener">Powered By GIPHY</a></div>
@@ -241,6 +251,8 @@ dialog .in{padding:4px 18px 18px;overflow:auto}
   <div class="cR"><label for="cZ">Zoom</label><input id="cZ" type="range" min="1" max="4" step="0.05" value="1"></div>
   <div class="cR"><label><input id="cBor" type="checkbox" checked>Borda branca</label><button type="button" id="cRe" hidden style="margin-left:auto">Refazer</button></div>
   <p id="cE" role="status"></p><button type="button" id="cSave" class="go" style="width:100%" disabled>Salvar figurinha</button></div></dialog>
+<dialog id="mc" class="win"><div class="bar"><span style="flex:1">Contato</span><button type="button" id="mcX" style="min-height:36px">Fechar</button></div><div class="in"><div id="mcP"></div><div id="mcL"></div></div></dialog>
+<dialog id="cod" class="win"><div class="bar">Código de recuperação</div><div class="in"><p id="codT"></p><div id="codV"></div><p id="codM" role="status" style="font-size:14px;color:var(--hot);min-height:20px;margin:0"></p><div class="row"><button type="button" id="codC">Copiar</button><button type="button" id="codX" class="go">Já guardei</button></div></div></dialog>
 <dialog id="sure" class="win"><div class="bar">Tem certeza?</div><div class="in"><p id="sureT"></p><div class="row"><button type="button" id="sureN">Cancelar</button><button type="button" id="sureY" class="go">Sim</button></div></div></dialog>
 <dialog id="gd" class="win"><div class="bar"><span id="gdT" style="flex:1">Criar grupo</span><button type="button" id="gdX" style="min-height:36px">Fechar</button></div><form class="in" id="gdF">
   <div id="gdE"><label for="gdN">Nome do grupo</label><input id="gdN" maxlength="40" autocomplete="off" placeholder="Ex.: Rolê de sábado"><label>Cor</label><div id="gdC"></div><label>Quem participa</label></div>
@@ -269,6 +281,7 @@ dialog .in{padding:4px 18px 18px;overflow:auto}
   <label>Cor do meu texto</label><div id="cols"></div>
   <label for="snd">Sons</label><select id="snd"><option value="1">Ligados</option><option value="0">Desligados</option></select>
   <label for="ntf">Avisos com o app fechado</label><select id="ntf"><option value="0">Desligados</option><option value="1">Ligados</option></select><p id="ntfM" style="font-size:13px;color:var(--soft);margin:6px 0 0"></p>
+  <label>Código de recuperação da senha</label><p id="rcI" style="font-size:13px;color:var(--soft);margin:0 0 7px"></p><button type="button" id="rcB" style="width:100%">Criar código</button>
   <div class="row"><button type="button" id="out">Sair da conta</button></div>
   <div class="row"><button type="button" id="pX">Cancelar</button><button class="go">Salvar</button></div>
 </form></dialog>
