@@ -247,7 +247,7 @@ async function gifs(q){const n=++gN,G=$('gifL'),m=t=>{$('gifM').textContent=t;$(
     const R=await fetch(u);if(n!==gN)return;
     if(R.status===429)return m('Muitas buscas nesta hora. Espere um pouco e tente de novo.');if(R.status===401||R.status===403){gKey='';return m('A chave do GIPHY não foi aceita. Confira se ela está certa.')}if(!R.ok)throw 0;
     const L=(await R.json()).data.filter(g=>/^[A-Za-z0-9]{6,40}$/.test(g.id)&&/^https:\/\/media\d*\.giphy\.com\//.test(g.images?.fixed_width_small?.url||g.images?.fixed_width?.url||''));if(n!==gN)return;
-    G.innerHTML=L.map(g=>`<button type="button" data-g="${g.id}" aria-label="${esc(g.title||'GIF')}"><img alt="" loading="lazy" src="${esc((g.images.fixed_width_small?.url)||g.images.fixed_width.url)}"></button>`).join('');G.scrollTop=0;m(L.length?'':'Nenhum GIF com essas palavras.')
+    G.innerHTML=L.map(g=>`<button type="button" data-g="${g.id}" aria-label="${esc(g.title||'GIF')}"><img alt="" loading="lazy" src="${esc((g.images.fixed_width_small?.url)||g.images.fixed_width.url)}"></button>`).join('');$('gifS').scrollTop=0;m(L.length?'':'Nenhum GIF com essas palavras.')
   }catch{if(n===gN)m('Não consegui buscar os GIFs agora. Tente de novo.')}}
 $('bGif').onclick=()=>{pop('gifs');if(!$('gifs').hidden){if(!db){$('gifM').textContent='Ainda sem conexão com a turma.';return}if(!$('gifL').children.length)gifs($('gifQ').value.trim());if(innerWidth>719)$('gifQ').focus()}};
 $('gifF').onsubmit=e=>{e.preventDefault();clearTimeout(gT);gifs($('gifQ').value.trim())};
