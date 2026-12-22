@@ -34,38 +34,56 @@ const BP={nick:'Robô de teste',msg:'Só você me vê. Teste tudo comigo!',av:2,
 let P={nick:'',msg:'',song:'',av:1,col:0,img:'',snd:true,...store.get('som',{})};
 const sb=supabase.createClient('https://htkodjpxxhhyaoqimdod.supabase.co','sb_publishable_MFbqrsmMrb466YV31k3PXQ_e9v4-jEf');
 let db=null,room=null,dm=null,dmTy=false,me='',st='on',auto=false,open=null,started=false,botTy=false;
-const people=new Map(),live=new Map(),conv=new Map(),read=store.get('lidas',{}),uid=()=>crypto.randomUUID();
+let tabs=store.get('abas',[]),grpTy=new Map();if(!Array.isArray(tabs))tabs=[];
+const people=new Map(),amz=new Map(),blk=new Set(),mut=new Set(),live=new Map(),sess=crypto.randomUUID(),conv=new Map(),read=store.get('lidas',{}),uid=()=>crypto.randomUUID();
 const get=c=>conv.get(c)||(conv.set(c,new Map()),conv.get(c));
 const who=c=>c===BOT?BP:c===ALL?{nick:'Todo mundo',msg:'Conversa com a turma toda',av:3}:c===me?P:people.get(c)||{nick:'Alguém',av:0};
+const friend=c=>amz.get(c)?.estado==='aceita',special=c=>c===ALL||c===BOT,vis=(c,m)=>c!==ALL||!blk.has(m.a),quiet=c=>st==='bz'||mut.has(c);
 const stat=c=>c===BOT||c===ALL?'on':live.get(c)?.st||'off';
 const LBL={on:'Online',aw:'Ausente',bz:'Ocupado',off:'Offline'};
-const unread=c=>{let n=0;for(const m of get(c).values())if(m.a!==me&&m.a!=='eu'&&m.t>(read[c]||0))n++;return n};
+const unread=c=>{let n=0;for(const m of get(c).values())if(m.a!==me&&m.a!=='eu'&&vis(c,m)&&m.t>(read[c]||0))n++;return n};
 const mark=c=>{let t=read[c]||0;for(const m of get(c).values())t=Math.max(t,m.t);if(t!==read[c]){read[c]=t;store.set('lidas',read)}};
 const mine=m=>m.a===me||m.a==='eu';
 const seen=c=>open===c&&!document.hidden;
 
 /* ---------- drawing the screen ---------- */
 function drawMe(){$('mePic').innerHTML=pic(P);$('mePic').className='pic '+st;$('meNick').innerHTML=rich(P.nick);$('meMsg').innerHTML=rich(P.msg||'Toque na imagem para pôr uma frase');$('meSong').textContent=P.song?'Ouvindo: '+P.song:'';$('st').value=st}
-const row=c=>{const p=who(c),n=unread(c),s=stat(c);return `<button class="ct ${n?'new ':''}${open===c?'sel':''}" data-c="${esc(c)}"><span class="pic ${s}">${pic(p)}</span><span><b class="cut">${rich(p.nick)}</b><small class="cut">${s==='on'||s==='off'?'':LBL[s]+(p.msg||p.song?' · ':'')}${p.song?'Ouvindo: '+esc(p.song):rich(p.msg||'')}</small></span>${n?`<i>${n}</i>`:''}</button>`};
+const row=c=>{const p=who(c),n=unread(c),s=stat(c);return `<button class="ct ${n?'new ':''}${open===c?'sel':''}" data-c="${esc(c)}"><span class="pic ${s}">${pic(p)}</span><span><b class="cut">${rich(p.nick)}</b><small class="cut">${blk.has(c)?'Bloqueado · ':mut.has(c)?'Silenciado · ':''}${s==='on'||s==='off'?'':LBL[s]+(p.msg||p.song?' · ':'')}${p.song?'Ouvindo: '+esc(p.song):rich(p.msg||'')}</small></span>${n?`<i>${n}</i>`:''}</button>`};
+const mini=(c,btns,txt='')=>{const p=who(c);return `<div class="ask"><span class="pic ${stat(c)}">${pic(p)}</span><span><b class="cut">${rich(p.nick)}</b>${txt?`<small>${txt}</small>`:''}</span><span class="bt">${btns.map(([a,t,g])=>`<button type="button" class="${g?'go':''}" data-act="${a}" data-id="${esc(c)}">${t}</button>`).join('')}</span></div>`};
+const byNick=(a,b)=>who(a).nick.localeCompare(who(b).nick,'pt');
+const asks=()=>[...amz].filter(([i,z])=>z.estado==='pedido'&&z.de!==me&&!blk.has(i)&&people.has(i)).map(([i])=>i);
 function drawList(){
-  const ids=[...people.keys()].filter(i=>i!==me).sort((a,b)=>who(a).nick.localeCompare(who(b).nick,'pt'));
+  const ids=[...people.keys()].filter(friend).sort(byNick),q=asks();
   const on=ids.filter(i=>stat(i)!=='off'),off=ids.filter(i=>stat(i)==='off');
-  $('list').innerHTML=(db?row(ALL):'')+`<h2>Online (${on.length+1})</h2>`+on.map(row).join('')+row(BOT)+(off.length?`<h2>Offline (${off.length})</h2>`+off.map(row).join(''):'');
+  $('list').innerHTML=(q.length?`<h2>Querem ser seus amigos (${q.length})</h2>`+q.map(i=>mini(i,[['sim','Aceitar',1],['nao','Recusar']])).join(''):'')
+    +(db?row(ALL):'')+`<h2>Online (${on.length+1})</h2>`+on.map(row).join('')+row(BOT)+(off.length?`<h2>Offline (${off.length})</h2>`+off.map(row).join(''):'')
+    +(db&&!ids.length&&!q.length?'<p class="tip">Sua lista ainda está vazia. Toque em Adicionar amigo para começar.</p>':'');
 }
+function drawTabs(){const ok=c=>special(c)||friend(c);const l=tabs.filter(ok);
+  $('tabs').hidden=!l.length;$('tabs').innerHTML=l.map(c=>{const n=c===open?0:unread(c);return `<span class="tab ${c===open?'sel':''} ${n?'new':''}"><button type="button" data-tab="${esc(c)}" ${c===open?'aria-current="true"':''}><i class="dot ${stat(c)}"></i><span class="cut">${rich(who(c).nick)}</span>${n?`<b>${n}</b>`:''}</button><button type="button" class="x" data-x="${esc(c)}" aria-label="Fechar conversa com ${esc(who(c).nick)}">${S(12,'<path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')}</button></span>`}).join('')}
+function drawAdd(){if(!$('add').open)return;const o=[...people.keys()].filter(i=>i!==me).sort(byNick),z=i=>amz.get(i)?.estado;
+  const sent=o.filter(i=>z(i)==='pedido'&&amz.get(i).de===me&&!blk.has(i)),rest=o.filter(i=>!friend(i)&&z(i)!=='pedido'&&!blk.has(i)),b=o.filter(i=>blk.has(i)),q=asks();
+  $('addL').innerHTML=(q.length?'<h2>Pedidos recebidos</h2>'+q.map(i=>mini(i,[['sim','Aceitar',1],['nao','Recusar']])).join(''):'')
+    +(sent.length?'<h2>Pedidos enviados</h2>'+sent.map(i=>mini(i,[['nao','Cancelar']])).join(''):'')
+    +(rest.length?'<h2>Gente da turma</h2>'+rest.map(i=>mini(i,[['mais','Adicionar',1],['bloq','Bloquear']])).join(''):'')
+    +(b.length?'<h2>Bloqueados</h2>'+b.map(i=>mini(i,[['desb','Desbloquear']])).join(''):'')}
 function drawHead(){if(!open)return;const p=who(open),s=stat(open);$('ttl').innerHTML=rich(p.nick);$('wNick').innerHTML=rich(p.nick);$('wPic').innerHTML=pic(p);$('wPic').className='pic '+s;
-  $('wMsg').innerHTML=(open===ALL?'':LBL[s]+(p.msg?' · ':''))+rich(p.msg||'')+(p.song?`<br>Ouvindo: ${esc(p.song)}`:'')}
+  $('opt').hidden=open===BOT||!db;$('oBlo').hidden=$('oRem').hidden=open===ALL;$('oSil').textContent=mut.has(open)?'Reativar avisos':'Silenciar';$('oBlo').textContent=blk.has(open)?'Desbloquear':'Bloquear';
+  $('wMsg').innerHTML=(blk.has(open)?'Bloqueado · ':mut.has(open)?'Silenciado · ':'')+(open===ALL?'':LBL[s]+(p.msg?' · ':''))+rich(p.msg||'')+(p.song?`<br>Ouvindo: ${esc(p.song)}`:'')}
 const FX={coracoes:'Chuva de corações',confete:'Confete',ovni:'Disco voador'};
 const hm=t=>new Date(t).toLocaleString('pt-BR',new Date(t).toDateString()===new Date().toDateString()?{hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 function drawLog(stick){const L=$('log');if(!open)return;const end=stick||L.scrollHeight-L.scrollTop-L.clientHeight<90;
-  const ms=[...get(open).values()].sort((a,b)=>a.t-b.t).slice(-400);
+  const ms=[...get(open).values()].filter(m=>vis(open,m)).sort((a,b)=>a.t-b.t).slice(-400);
   L.innerHTML=ms.length?ms.map(m=>{const w=mine(m)?P:who(m.a),n=rich(w.nick),bad=m.bad?` Não enviada.<button data-r="${esc(m.i)}">Tentar de novo</button>`:'';
     if(m.k==='n')return `<p class="m x">${mine(m)?'Você chamou a atenção.':n+' chamou a sua atenção!'}${bad}</p>`;
     if(m.k==='w')return `<p class="m x">${mine(m)?'Você':n} mandou: ${esc(FX[m.x]||'uma cena')}${FX[m.x]?`<button data-w="${esc(m.x)}">Ver</button>`:''}${bad}</p>`;
     return `<p class="m" style="color:${COL[w.col]||COL[0]}"><small>${n} diz (${hm(m.t)}):</small>${rich(m.x)}${bad}</p>`}).join(''):`<p class="m"><small>Nenhuma mensagem ainda. Diga oi!</small></p>`;
   if(end)L.scrollTop=L.scrollHeight}
-function drawTy(){let t='';if(open===BOT)t=botTy?BP.nick:'';else if(open===ALL)t=[...live].filter(([i,l])=>i!==me&&l.ty===ALL).map(([i])=>who(i).nick).join(', ');else if(open&&dmTy)t=who(open).nick;$('ty').innerHTML=t?rich(t)+' está digitando…':''}
-let q=0;const paint=()=>{if(q||!started)return;q=requestAnimationFrame(()=>{q=0;if(open&&!document.hidden)mark(open);drawList();drawHead();drawTy()})};
-function go(c){if(open!==c){typing(false);$('txt').value=drafts[c]||'';open=c;joinDm()}$('app').classList.add('open');mark(c);drawLog(true);paint();if(innerWidth>719)$('txt').focus()}
+function drawTy(){let t='';if(open===BOT)t=botTy?BP.nick:'';else if(open===ALL)t=[...grpTy.keys()].filter(i=>i!==me&&!blk.has(i)&&people.has(i)).map(i=>who(i).nick).join(', ');else if(open&&dmTy)t=who(open).nick;$('ty').innerHTML=t?rich(t)+' está digitando…':''}
+let q=0;const paint=()=>{if(q||!started)return;q=requestAnimationFrame(()=>{q=0;if(open&&!document.hidden)mark(open);$('chat').classList.toggle('none',!open);drawList();drawTabs();drawAdd();drawHead();drawTy()})};
+const keepTabs=()=>store.set('abas',tabs);
+function shut(c){const i=tabs.indexOf(c);if(i<0)return;tabs.splice(i,1);keepTabs();if(open===c){const n=tabs[Math.min(i,tabs.length-1)];if(n)go(n);else{typing(false);open=null;joinDm();$('app').classList.remove('open')}}paint()}
+function go(c){if(open!==c){typing(false);$('txt').value=drafts[c]||'';open=c;joinDm()}if(!tabs.includes(c)){tabs.push(c);if(tabs.length>12)tabs.splice(tabs[0]===c?1:0,1);keepTabs()}$('app').classList.add('open');mark(c);drawLog(true);paint();if(innerWidth>719)$('txt').focus()}
 const drafts={};
 
 /* ---------- effects ---------- */
@@ -75,8 +93,8 @@ function scene(k){snd.fx();if(still)return;const F=$('fx'),W=F.clientWidth,H=F.c
     e.animate([{transform:'translate(-200px,40px) rotate(12deg)'},{transform:`translate(${W/2-95}px,${H/3}px) rotate(-6deg)`,offset:.35},{transform:`translate(${W/2-95}px,${H/3+24}px) rotate(6deg)`,offset:.65},{transform:`translate(${W+40}px,-60px) rotate(-18deg)`}],{duration:3600,easing:'ease-in-out',fill:'both'}).onfinish=()=>e.remove();return}
   for(let i=0;i<34;i++){const h=k==='coracoes',s=h?22+Math.random()*40:12+Math.random()*10,c=['#e2530b','#0b93a8','#ffc21a','#f4487a','#5b3fa8'][i%5];F.insertAdjacentHTML('beforeend',S(24,h?HEART:`<rect x="3" y="7" width="18" height="10" fill="${c}"/>`));const e=F.lastChild,x=Math.random()*W;e.style.width=s+'px';
     e.animate([{transform:`translate(${x}px,-70px) rotate(0)`},{transform:`translate(${x+Math.random()*120-60}px,${H+70}px) rotate(${h?40:720}deg)`}],{duration:1900+Math.random()*1800,delay:Math.random()*900,easing:'ease-in',fill:'both'}).onfinish=()=>e.remove()}}
-function toast(c,html){const b=document.createElement('button');b.innerHTML=`<span class="pic ${stat(c)}">${pic(who(c))}</span><span>${html}</span>`;b.onclick=()=>{b.remove();go(c)};$('toasts').append(b);while($('toasts').children.length>3)$('toasts').firstChild.remove();setTimeout(()=>b.remove(),5000)}
-function arrive(c,m){if(mine(m))return;const n=rich(who(m.a).nick);
+function toast(c,html){const b=document.createElement('button');b.innerHTML=`<span class="pic ${stat(c)}">${pic(who(c))}</span><span>${html}</span>`;b.onclick=()=>{b.remove();if(special(c)||friend(c))go(c);else openAdd()};$('toasts').append(b);while($('toasts').children.length>3)$('toasts').firstChild.remove();setTimeout(()=>b.remove(),5000)}
+function arrive(c,m){if(mine(m)||!vis(c,m)||(c!==BOT&&quiet(c)))return;const n=rich(who(m.a).nick);
   if(m.k==='n'){if(!seen(c)&&c!==open)go(c);shake()}
   else if(m.k==='w'){if(open===c)scene(m.x);else{snd.msg();toast(c,`${n} mandou uma cena`)}}
   else{snd.msg();if(!seen(c))toast(c,`<b>${n} diz:</b><br>${rich(m.x.slice(0,80))}`)}}
@@ -85,12 +103,12 @@ function arrive(c,m){if(mine(m))return;const n=rich(who(m.a).nick);
 function put(c,m){get(c).set(m.i,m);if(c===BOT)return botReply(m);push(c,m)}
 async function push(c,m){delete m.bad;
   const {error}=await sb.from('mensagens').insert({id:m.i,de:me,para:c===ALL?null:c,tipo:m.k,texto:m.x});
-  if(error&&error.code!=='23505'){m.bad=true;say('Sem conexão com a turma. Sua mensagem ficou guardada para tentar de novo.')}else say('');drawLog()}
+  if(error?.code==='42501'){m.bad=true;say('Vocês precisam ser amigos para conversar. Mande um pedido de amizade.')}else if(error&&error.code!=='23505'){m.bad=true;say('Sem conexão com a turma. Sua mensagem ficou guardada para tentar de novo.')}else say('');drawLog()}
 function emit(k,x=''){if(!open)return;if(open!==BOT&&!db)return say('Ainda sem conexão com a turma. Tente em instantes.');
   put(open,{i:uid(),t:Date.now(),k,x,a:open===BOT?'eu':me});typing(false);drawLog(true);paint()}
 function botReply(m){const r=m.k==='n'?['n','']:m.k==='w'?['w',Object.keys(FX)[Math.random()*3|0]]:['t',/oi|olá|ola/i.test(m.x)?'Oi! Tenta me chamar a atenção :P':`Recebi "${m.x.slice(0,120)}" ;) Agora me manda uma cena!`];
   botTy=true;paint();setTimeout(()=>{botTy=false;const g={i:'b'+Date.now(),t:Date.now(),k:r[0],x:r[1],a:BOT};get(BOT).set(g.i,g);arrive(BOT,g);drawLog();paint()},1300)}
-let tt,isTy=false;function typing(on){clearTimeout(tt);const w=!!on&&st!=='off'&&!!open&&open!==BOT;if(w!==isTy){isTy=w;if(open===ALL)track(w);else dm?.send({type:'broadcast',event:'ty',payload:{on:w}})}if(w)tt=setTimeout(()=>typing(false),3500)}
+let tt,isTy=false;function typing(on){clearTimeout(tt);const w=!!on&&st!=='off'&&!!open&&open!==BOT;if(w!==isTy){isTy=w;if(open===ALL)room?.send({type:'broadcast',event:'ty',payload:{id:me,on:w}});else dm?.send({type:'broadcast',event:'ty',payload:{on:w}})}if(w)tt=setTimeout(()=>typing(false),3500)}
 let dT;function joinDm(){if(dm){sb.removeChannel(dm);dm=null}dmTy=false;isTy=false;if(!db||!open||open===ALL||open===BOT)return;
   dm=sb.channel('dm:'+[me,open].sort().join(':'),{config:{private:true}}).on('broadcast',{event:'ty'},({payload})=>{dmTy=payload?.on===true;clearTimeout(dT);if(dmTy)dT=setTimeout(()=>{dmTy=false;drawTy()},5000);drawTy()});dm.subscribe()}
 
@@ -99,12 +117,18 @@ const say=t=>{$('note').textContent=t;$('note').hidden=!t};
 const okP=d=>({nick:String(d.nick||'Sem nome').slice(0,60),msg:String(d.msg||'').slice(0,140),song:String(d.song||'').slice(0,100),av:d.av|0,col:d.col|0,img:typeof d.img==='string'?d.img:''});
 let saved='';async function saveP(){store.set('som',{snd:P.snd});if(!db)return;const b={apelido:P.nick,frase:P.msg,musica:P.song,avatar:P.av,cor:P.col,foto:P.img},j=JSON.stringify(b);if(j===saved)return;const {error}=await sb.from('perfis').update(b).eq('id',me);if(error)say('Seu perfil não foi salvo. Tente de novo em instantes.');else saved=j}
 const fromP=d=>okP({nick:d.apelido,msg:d.frase,song:d.musica,av:d.avatar,col:d.cor,img:d.foto});
-let ready=false;const track=ty=>{if(room&&ready)st==='off'?room.untrack():room.track({st,ty:!!ty})};const setSt=()=>track(false);
+let ready=false,tok='';sb.auth.onAuthStateChange((_,x)=>{tok=x?.access_token||''});
+const beat=()=>db&&navigator.onLine!==false?sb.rpc('bater',{p_sessao:sess,p_status:st}).then(()=>{},()=>{}):null,setSt=()=>beat();
+const setPres=(id,s)=>{if(LBL[s]&&s!=='off')live.set(id,{st:s});else live.delete(id)};
+const setAmz=d=>{const o=d.a===me?d.b:d.a;amz.set(o,{estado:d.estado,de:d.de});return o};
+async function syncPres(){const {data,error}=await sb.from('presenca').select('*').limit(500);if(!error){live.clear();data.forEach(d=>setPres(d.id,d.status));paint()}}
+async function syncSoc(){const R=await Promise.all(['amizades','bloqueios','silenciados','presenca'].map(t=>sb.from(t).select('*').limit(1000)));if(R.some(x=>x.error))return false;
+  amz.clear();R[0].data.forEach(setAmz);blk.clear();R[1].data.forEach(d=>blk.add(d.alvo));mut.clear();R[2].data.forEach(d=>mut.add(d.alvo));live.clear();R[3].data.forEach(d=>setPres(d.id,d.status));return true}
 const place=d=>d.para===null?ALL:d.de===me?d.para:d.de;
 const toM=d=>({i:d.id,t:Date.parse(d.criado_em)||Date.now(),k:String(d.tipo),x:String(d.texto),a:d.de});
 async function sync(){
-  const [p,m]=await Promise.all([sb.from('perfis').select('*').limit(500),sb.from('mensagens').select('*').order('criado_em',{ascending:false}).limit(500)]);
-  if(p.error||m.error)return false;
+  const [p,m,soc]=await Promise.all([sb.from('perfis').select('*').limit(500),sb.from('mensagens').select('*').order('criado_em',{ascending:false}).limit(500),syncSoc()]);
+  if(!soc||p.error||m.error)return false;
   people.clear();p.data.forEach(d=>people.set(d.id,fromP(d)));
   m.data.forEach(d=>get(place(d)).set(d.id,toM(d)));
   return true}
@@ -113,14 +137,20 @@ let trying;async function connect(){
   const mineP=people.get(me);
   if(!mineP){await sb.auth.signOut();location.reload();return}
   P={...P,...mineP};db=sb;say('');drawMe();drawLog(true);paint();
-  await sb.realtime.setAuth();let calm=false,first=true;setTimeout(()=>calm=true,5000);
-  room=sb.channel('turma',{config:{private:true,presence:{key:me}}});
+  await sb.realtime.setAuth();let first=true;
+  room=sb.channel('turma',{config:{private:true}});
   room.on('postgres_changes',{event:'INSERT',schema:'public',table:'mensagens'},({new:d})=>{const c=place(d),m=toM(d),had=get(c).has(m.i);get(c).set(m.i,m);if(!had)arrive(c,m);drawLog();paint()})
    .on('postgres_changes',{event:'*',schema:'public',table:'perfis'},({eventType,new:d,old})=>{if(eventType==='DELETE')people.delete(old.id);else people.set(d.id,fromP(d));drawLog();paint()})
-   .on('presence',{event:'sync'},()=>{const was=new Set(live.keys()),rank={on:3,bz:2,aw:1};live.clear();
-     Object.entries(room.presenceState()).forEach(([id,ms])=>ms.forEach(m=>{if(!rank[m.st])return;const o=live.get(id);live.set(id,{st:o&&rank[o.st]>rank[m.st]?o.st:m.st,ty:m.ty===true||o?.ty===ALL?ALL:null})}));
-     if(calm)live.forEach((_,i)=>{if(!was.has(i)&&i!==me&&people.has(i)){snd.in();toast(i,`<b>${rich(who(i).nick)}</b><br>acabou de entrar`)}});paint()})
-   .subscribe(async s=>{ready=s==='SUBSCRIBED';if(ready){say('');setSt();if(!first&&await sync()){drawLog();paint()}first=false}else if(s!=='CLOSED'){live.clear();paint();say('Reconectando…')}});
+   .on('postgres_changes',{event:'*',schema:'public',table:'presenca'},({eventType,new:d})=>{if(eventType==='DELETE'||!d.id||d.id===me)return;const was=live.has(d.id);setPres(d.id,d.status);
+     if(!was&&(d.status==='on'||d.status==='aw')&&friend(d.id)&&!blk.has(d.id)&&!quiet(d.id)){snd.in();toast(d.id,`<b>${rich(who(d.id).nick)}</b><br>acabou de entrar`)}paint()})
+   .on('postgres_changes',{event:'*',schema:'public',table:'amizades'},async({eventType,new:d})=>{if(eventType==='DELETE'||!d.a)return;const o=d.a===me?d.b:d.a,was=amz.get(o)?.estado;setAmz(d);
+     if(!people.has(o))await sync();
+     if(d.estado==='pedido'&&d.de!==me&&!blk.has(o)&&was!=='pedido'&&st!=='bz'){snd.msg();toast(o,`<b>${rich(who(o).nick)}</b><br>quer ser seu contato`)}
+     if(d.estado==='aceita'&&was!=='aceita'){if(d.de===me&&st!=='bz'){snd.in();toast(o,`<b>${rich(who(o).nick)}</b><br>agora está na sua lista`)}syncPres();if(open===o)joinDm()}
+     if(d.estado==='nenhuma'){live.delete(o);if(tabs.includes(o))shut(o)}paint()})
+   .on('broadcast',{event:'ty'},({payload:x})=>{if(typeof x?.id!=='string')return;clearTimeout(grpTy.get(x.id));if(x.on===true)grpTy.set(x.id,setTimeout(()=>{grpTy.delete(x.id);drawTy()},5000));else grpTy.delete(x.id);drawTy()})
+   .subscribe(async s=>{ready=s==='SUBSCRIBED';if(ready){say('');setSt();if(!first&&await sync()){drawLog();paint()}first=false}else if(s!=='CLOSED')say('Reconectando…')});
+  setInterval(()=>{beat();syncPres()},60000);
   joinDm();goPush();pushCheck()}
 /* ---------- avisos com o app fechado ---------- */
 const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -148,11 +178,11 @@ $('pushB').onclick=async()=>{$('pushB').disabled=true;const m=await pushOn();$('
 $('pushN').onclick=()=>{store.set('pushAdiado',Date.now());$('push').hidden=true};
 $('ntf').onchange=async e=>{const on=e.target.value==='1';$('ntfM').textContent=on?'Ativando…':'';if(on){const m=await pushOn();$('ntfM').textContent=m||'Avisos ligados neste aparelho.';if(m)e.target.value='0';else $('push').hidden=true}else await pushOff()};
 let goTo=location.hash.startsWith('#c-')?decodeURIComponent(location.hash.slice(3)):'';
-const goPush=()=>{if(goTo&&db&&(goTo===ALL||people.has(goTo)))go(goTo);if(db)goTo=''};
+const goPush=()=>{if(goTo&&db&&(goTo===ALL||friend(goTo)))go(goTo);if(db)goTo=''};
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(typeof e.data?.abrir==='string'){goTo=e.data.abrir;goPush()}});
 if(location.hash)history.replaceState(null,'',location.pathname);
 
-function start(){if(started)return;started=true;$('login').hidden=true;$('app').hidden=false;drawMe();open=innerWidth>719?BOT:null;if(open)go(open);drawList();connect()}
+function start(){if(started)return;started=true;$('login').hidden=true;$('app').hidden=false;drawMe();if(innerWidth>719)go(tabs.at(-1)&&special(tabs.at(-1))?tabs.at(-1):BOT);drawList();connect()}
 async function enter(){const {data}=await sb.auth.getSession();if(!data.session)return false;me=data.session.user.id;start();return true}
 
 /* ---------- controls ---------- */
@@ -169,17 +199,37 @@ $('enter').onsubmit=async e=>{e.preventDefault();const b=$('goB'),email=$('mail'
     if(!msg){st=$('st0').value;$('pw').value='';if(await enter())snd.in()}
   }catch{msg='Sem conexão. Confira sua internet.'}
   b.disabled=false;$('err').textContent=msg};
-$('out').onclick=async()=>{await pushOff();store.set('push',null);await sb.auth.signOut({scope:'local'});location.reload()};
+$('out').onclick=async()=>{await pushOff();store.set('push',null);store.set('abas',[]);if(db)await sb.rpc('bater',{p_sessao:sess,p_status:'off'}).then(()=>{},()=>{});await sb.auth.signOut({scope:'local'});location.reload()};
 addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||webkitAudioContext)();ac.state==='suspended'&&ac.resume()}catch{}});
-$('list').onclick=e=>{const b=e.target.closest('[data-c]');if(b)go(b.dataset.c)};
+$('list').onclick=async e=>{if(await act(e))return;const b=e.target.closest('[data-c]');if(b)go(b.dataset.c)};
+/* amigos, bloqueio e silencio */
+const openAdd=()=>{$('addM').textContent='';if(!$('add').open)$('add').showModal();drawAdd()};
+$('addB').onclick=openAdd;$('addX').onclick=()=>$('add').close();
+const RES={pedido:'Pedido enviado! Quando a pessoa aceitar, ela entra na sua lista.',aceita:'Pronto, vocês já são amigos!',ja:'Essa pessoa já está na sua lista.',voce:'Esse e-mail é o seu. :)',bloqueada:'Você bloqueou essa pessoa. Desbloqueie antes de adicionar.',nao_achei:'Não achei ninguém com esse e-mail no /bunny. Mande o link e o código de convite para ela.'};
+async function ask(b){const {data,error}=await sb.rpc('pedir_amizade',b);$('addM').textContent=error?'Não consegui enviar agora. Tente de novo.':RES[data]||'';await syncSoc();paint();return data}
+$('addF').onsubmit=async e=>{e.preventDefault();if(!db)return;const r=await ask({p_email:$('addE').value.trim()});if(r==='pedido'||r==='aceita')$('addE').value=''};
+async function tune(tipo,c,on){const S0=tipo==='bloquear'?blk:mut;on?S0.add(c):S0.delete(c);drawLog();paint();const {error}=await sb.rpc('ajustar',{p_tipo:tipo,p_alvo:c,p_ligado:on});if(error){on?S0.delete(c):S0.add(c);say('Não consegui salvar agora. Tente de novo.');drawLog();paint()}else if(tipo==='bloquear'){await sync();if(open===c)joinDm();drawLog();paint()}}
+async function answer(c,ok){const {error}=await sb.rpc('responder_amizade',{p_id:c,p_aceitar:ok});if(error)return say('Não consegui responder agora. Tente de novo.');await syncSoc();paint()}
+const act=async e=>{const b=e.target.closest('[data-act]');if(!b)return false;b.disabled=true;const c=b.dataset.id,a=b.dataset.act;
+  if(a==='sim'||a==='nao')await answer(c,a==='sim');else if(a==='mais')await ask({p_id:c});else await tune('bloquear',c,a==='bloq');return true};
+$('addL').onclick=act;
+let sure;const confirmar=(t,ok,f)=>{$('sureT').textContent=t;$('sureY').textContent=ok;sure=f;$('sure').showModal()};
+$('sureN').onclick=()=>$('sure').close();$('sureY').onclick=()=>{$('sure').close();sure?.()};
+$('opt').onclick=()=>pop('opts');
+$('oSil').onclick=()=>{pop();tune('silenciar',open,!mut.has(open))};
+$('oBlo').onclick=()=>{pop();const c=open;if(blk.has(c))return tune('bloquear',c,false);confirmar(`Bloquear ${who(c).nick}? Você vai aparecer offline e não vai receber mensagens dessa pessoa. Ela não é avisada.`,'Bloquear',()=>tune('bloquear',c,true))};
+$('oRem').onclick=()=>{pop();const c=open;confirmar(`Remover ${who(c).nick} da sua lista? Vocês deixam de ser amigos e não conversam mais em particular.`,'Remover',async()=>{await answer(c,false);shut(c)})};
+$('tabs').onclick=e=>{const x=e.target.closest('[data-x]'),t=e.target.closest('[data-tab]');if(x)shut(x.dataset.x);else if(t)go(t.dataset.tab)};
+addEventListener('pagehide',()=>{if(!db||!tok)return;try{fetch('https://htkodjpxxhhyaoqimdod.supabase.co/rest/v1/rpc/bater',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:'sb_publishable_MFbqrsmMrb466YV31k3PXQ_e9v4-jEf',Authorization:'Bearer '+tok},body:JSON.stringify({p_sessao:sess,p_status:st,p_saindo:true})}).catch(()=>{})}catch{}});
+addEventListener('pageshow',e=>{if(e.persisted)beat()});
 $('back').onclick=()=>{typing(false);open=null;joinDm();$('app').classList.remove('open');paint()};
 $('st').onchange=e=>{st=e.target.value;auto=false;setSt();drawMe()};
 $('log').onclick=e=>{const w=e.target.dataset.w,r=e.target.dataset.r;if(w)scene(w);if(r&&open&&get(open).has(r))push(open,get(open).get(r))};
 $('send').onsubmit=e=>{e.preventDefault();const t=$('txt').value.trim();if(!t||!open)return;if(open!==BOT&&!db)return say('Ainda sem conexão com a turma. Tente em instantes.');emit('t',t);$('txt').value='';drafts[open]='';$('txt').focus()};
 $('txt').oninput=()=>{drafts[open]=$('txt').value;typing(!!$('txt').value)};
 $('txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();$('send').requestSubmit()}};
-const pops=[['bEmo','emos'],['bFx','fxs']],pop=(id)=>pops.forEach(([b,p])=>{const on=p===id&&$(p).hidden;$(p).hidden=!on;$(b).setAttribute('aria-expanded',on)});
-pops.forEach(([b,p])=>$(b).onclick=()=>pop(p));
+const pops=[['bEmo','emos'],['bFx','fxs'],['opt','opts']],pop=(id)=>pops.forEach(([b,p])=>{const on=p===id&&$(p).hidden;$(p).hidden=!on;$(b).setAttribute('aria-expanded',on)});
+pops.slice(0,2).forEach(([b,p])=>$(b).onclick=()=>pop(p));
 $('bEmo').innerHTML=EM[':)'];
 $('emos').innerHTML=EK.map(k=>`<button type="button" data-e="${esc(k)}" aria-label="${esc(k)}" title="${esc(k)}">${EM[k]}</button>`).join('');
 $('emos').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const t=$('txt');t.setRangeText(b.dataset.e+' ',t.selectionStart,t.selectionEnd,'end');drafts[open]=t.value;pop();t.focus()};
@@ -196,7 +246,7 @@ $('pf').onsubmit=e=>{e.preventDefault();P={...ed,nick:$('pNick').value.trim()||P
 let idle;const wake=()=>{clearTimeout(idle);if(auto){auto=false;st='on';setSt();drawMe()}idle=setTimeout(()=>{if(started&&st==='on'){auto=true;st='aw';setSt();drawMe()}},300000)};
 ['pointerdown','keydown'].forEach(n=>addEventListener(n,wake,true));wake();
 document.addEventListener('visibilitychange',paint);
-document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&db&&await sync()){drawLog();paint()}});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&db){beat();if(await sync()){drawLog();paint()}}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 enter();
 }
