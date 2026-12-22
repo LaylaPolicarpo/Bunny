@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>/bunny</title>
+<meta name="description" content="O messenger da nossa turma">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://htkodjpxxhhyaoqimdod.supabase.co wss://htkodjpxxhhyaoqimdod.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1552c4">
+<meta name="apple-mobile-web-app-title" content="/bunny">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;700&family=Michroma&display=swap">
+<style>
+/* Y2K: one palette in both themes. Ice blue leads, liquid chrome supports, hot pink is the accent, lime marks online. */
+:root,:root[data-theme]{color-scheme:light;--pool:#2f7fe6;--deep:#0a2a6b;--ink:#0b1c45;--soft:#475a85;--line:#b9cdea;--pale:#e8f1fd;--hot:#d6067f;--on:#6fd400;--chrome:linear-gradient(180deg,#fff 0%,#dfe6ef 22%,#a9b6c8 48%,#8292aa 51%,#c9d4e2 72%,#f8fbff 100%);--aw:#e59a00;--bz:#d02b2b;--off:#8a9ba1}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{background:var(--pool) linear-gradient(170deg,#1552c4 0%,#4ea2f5 45%,#c9ebff 100%);color:var(--ink);font:500 16px/1.45 "Exo 2",Verdana,Tahoma,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid #7f92b3;border-radius:22px;background:linear-gradient(#fff 0%,#eef3fa 45%,#c8d4e5 52%,#f1f6fd 100%);box-shadow:inset 0 0 0 1px #fff;padding:0 16px}
+button:hover{background:linear-gradient(#fff 0%,#dcebff 45%,#a9cdf8 52%,#e4f2ff 100%)}
+button.go{background:linear-gradient(#f23fa9 0%,#dd1088 48%,#b8006b 52%,#d6067f 100%);border-color:#8f0053;box-shadow:inset 0 1px 0 #ffb3dd;color:#fff;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{border:1px solid #7f92b3;border-radius:14px;box-shadow:inset 0 2px 5px #0a2a6b26;background:#fff;padding:9px 11px;min-height:44px;width:100%}
+:focus-visible{outline:3px solid #ff7cc6;outline-offset:1px}
+label{display:block;font-size:14px;margin:12px 0 4px}
+.win{background:linear-gradient(#fff,#fff) padding-box,var(--chrome) border-box;border:6px solid transparent;border-radius:28px;box-shadow:0 0 0 1px #53678c,0 16px 38px #061c5470;overflow:hidden;display:flex;flex-direction:column}
+.bar{background:linear-gradient(#fff 0%,#e6ecf5 40%,#bccadd 50%,#dbe5f1 70%,#fbfdff 100%);color:var(--deep);font-family:Michroma,"Exo 2",sans-serif;font-size:14px;text-shadow:0 1px 0 #fff;border-bottom:1px solid #6d7f9f;padding:8px 12px;display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
+.pic{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--c,var(--off));background:#cfe}
+.pic svg,.pic img{width:100%;height:100%;display:block;object-fit:cover}
+.on{--c:var(--on)}.aw{--c:var(--aw)}.bz{--c:var(--bz)}.off{--c:var(--off)}
+.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#login{height:100%;overflow:auto;display:grid;place-items:center;padding:16px}
+#login form{width:min(360px,100%);padding-bottom:18px}
+#login .in{padding:4px 22px 0}
+#login h1{font:400 32px/1.1 Michroma,"Exo 2",sans-serif;margin:12px 0 4px;background:linear-gradient(#5b74a8 0%,#0a2a6b 48%,#51699a 54%,#0a2a6b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+#login p{margin:0;text-align:center;font-size:14px;color:var(--soft)}
+#login .go{width:100%;margin-top:18px}
+#sw{width:100%;margin-top:10px}#login #err{color:#b00050;margin-top:12px}#login #err:empty{display:none}
+#mark{display:block;width:150px;margin:14px auto 0}
+</style>
+<svg id="sky" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="cr" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset=".28" stop-color="#cfdcec"/><stop offset=".47" stop-color="#5f7aa8"/><stop offset=".53" stop-color="#24428a"/><stop offset=".62" stop-color="#9fc4ee"/><stop offset=".82" stop-color="#f4faff"/><stop offset="1" stop-color="#8ea6c9"/></linearGradient>
+    <radialGradient id="bb" cx=".35" cy=".28"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#fff" stop-opacity=".15"/><stop offset=".78" stop-color="#8fd0ff" stop-opacity=".15"/><stop offset=".93" stop-color="#ff8fd0" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></radialGradient>
+    <path id="sp" d="M0-40Q4-4 40 0 4 4 0 40-4 4-40 0-4-4 0-40Z"/>
+  </defs>
+  <g fill="none" stroke="#fff" opacity=".5"><ellipse cx="400" cy="300" rx="430" ry="120" transform="rotate(-24 400 300)" stroke-width="2"/><ellipse cx="400" cy="300" rx="470" ry="150" transform="rotate(-24 400 300)"/><ellipse cx="400" cy="300" rx="330" ry="250" transform="rotate(18 400 300)"/></g>
+  <path d="M-20 90C60 20 130 60 150 120s90 40 80 110-90 50-130 100S-20 330-20 250Z" fill="url(#cr)"/>
+  <path d="M820 330c-80-30-110 20-150 60s-110 10-120 80 60 60 90 100 120 60 180 40Z" fill="url(#cr)"/>
+  <g fill="url(#cr)"><circle cx="262" cy="98" r="20"/><circle cx="296" cy="62" r="9"/><circle cx="560" cy="380" r="16"/><circle cx="528" cy="350" r="7"/></g>
+  <g fill="url(#bb)"><circle cx="655" cy="130" r="88"/><circle cx="545" cy="70" r="28"/><circle cx="130" cy="470" r="64"/><circle cx="225" cy="530" r="24"/><circle cx="740" cy="260" r="26"/></g>
+  <g fill="#fff"><use href="#sp" x="330" y="150"/><use href="#sp" transform="translate(590 235) scale(.5)"/><use href="#sp" transform="translate(60 395) scale(.6)"/><use href="#sp" transform="translate(720 40) scale(.45)"/></g>
+</svg>
+
+<main id="login">
+  <form class="win" id="enter">
+    <div class="bar">Entrar</div>
+    <div class="in">
+      <svg id="mark" viewBox="0 0 150 104" aria-hidden="true">
+        <defs><linearGradient id="g2" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".3" stop-color="#d3deec"/><stop offset=".5" stop-color="#6c86b3"/><stop offset=".55" stop-color="#2b4a90"/><stop offset=".75" stop-color="#a8caf0"/><stop offset="1" stop-color="#f6fbff"/></linearGradient></defs>
+        <path d="M18 66C-6 86 40 88 86 68S158 22 128 22" fill="none" stroke="#d6067f" stroke-width="6" stroke-linecap="round"/>
+        <path d="M58 12h34a35 35 0 0 1 10 68l5 20-25-18H58a35 35 0 0 1 0-70Z" fill="url(#g2)" stroke="#24428a" stroke-width="2"/>
+        <path d="M58 19h34a27 27 0 0 1 24 15c-26 9-56 9-82 0a27 27 0 0 1 24-15Z" fill="#fff" opacity=".7"/>
+        <g fill="#0a2a6b"><ellipse cx="62" cy="47" rx="5" ry="8"/><ellipse cx="88" cy="47" rx="5" ry="8"/></g><path d="M63 62q12 10 24 0" fill="none" stroke="#0a2a6b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M18 66C6 78 16 84 40 81" fill="none" stroke="#ff5cb8" stroke-width="6" stroke-linecap="round"/>
+        <path d="M130 4q1 11 12 12-11 1-12 12-1-11-12-12 11-1 12-12Z" fill="#d6067f"/>
+      </svg>
+      <h1>/bunny</h1>
+      <p>O messenger da nossa turma</p>
+      <div id="new" hidden>
+        <label for="inv">Código de convite</label><input id="inv" maxlength="14" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <label for="nick0">Seu apelido</label><input id="nick0" maxlength="60" autocomplete="nickname">
+      </div>
+      <label for="mail">E-mail</label><input id="mail" type="email" required autocomplete="username">
+      <label for="pw">Senha</label><input id="pw" type="password" required minlength="8" maxlength="72" autocomplete="current-password">
+      <div id="stw"><label for="st0">Entrar como</label>
+      <select id="st0"><option value="on">Online</option><option value="aw">Ausente</option><option value="bz">Ocupado</option><option value="off">Invisível</option></select></div>
+      <p id="err" role="alert"></p>
+      <button class="go" id="goB">Entrar</button>
+      <button type="button" id="sw">Tenho um convite</button>
+    </div>
+  </form>
+</main>
+
+<style>
+#app{height:100%;display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;padding:14px;max-width:1240px;margin:auto}
+#app>.win{min-height:0}
+#me{display:flex;gap:12px;padding:12px;background:linear-gradient(#cfe4ff,#fff);align-items:center;border-bottom:1px solid var(--line)}
+#mePic{width:62px;height:62px;padding:0;min-height:0;border:0}
+#meTxt{flex:1}
+#meNick{font-weight:700}#meMsg,#meSong{font-size:13px;color:var(--soft)}
+#st{min-height:36px;padding:4px 8px;margin-top:5px;font-size:14px}
+#note{background:#ffe3f3;font-size:13px;padding:8px 14px;border-bottom:1px solid #f5a9d3}
+#list{flex:1;overflow:auto;padding:6px}
+#list h2{font-size:13px;margin:10px 8px 4px;color:var(--soft)}
+.ct{display:flex;width:100%;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:7px 8px;min-height:58px}
+.ct{box-shadow:none}.ct:hover,.ct.sel{background:linear-gradient(#e6f2ff,#c3defc)}
+.ct>span:nth-child(2){flex:1}.ct b,.ct small{display:block}.ct small{font-size:13px;color:var(--soft)}
+.ct i{font-style:normal;background:var(--hot);color:#fff;border-radius:20px;font-size:13px;font-weight:700;padding:1px 8px}
+.ct.new b{color:var(--hot)}
+#invite{font-size:13px;color:var(--soft);padding:10px 14px;border-top:1px solid var(--line);margin:0;background:var(--pale)}
+#chat .bar span{flex:1}#back{display:none;min-height:36px;padding:0 10px}
+#who{display:flex;gap:12px;padding:12px;align-items:center;background:var(--pale);border-bottom:1px solid var(--line)}
+#who div:last-child{flex:1;font-size:13px;color:var(--soft)}#who b{display:block;font-size:16px;color:var(--ink)}
+#log{flex:1;overflow:auto;padding:12px 16px;overscroll-behavior:contain}
+.m{margin:0 0 9px;overflow-wrap:anywhere;white-space:pre-wrap}
+.m small{display:block;color:var(--soft);font-size:13px;white-space:normal}
+.m.x{color:var(--hot);font-size:14px;border-block:1px dashed #f08cc3;padding:5px 0}
+.m button{min-height:32px;font-size:13px;margin-left:6px}
+[role=img] svg{width:1.4em;height:1.4em;vertical-align:-.35em}
+#ty{height:22px;padding:0 16px;font-size:13px;color:var(--soft)}
+#tools{display:flex;gap:6px;padding:7px 12px;background:var(--pale);border-top:1px solid var(--line);position:relative}
+#tools>button{padding:0 11px;font-size:14px;display:flex;align-items:center;gap:7px}
+#tools svg{width:22px;height:22px;flex:none}
+.pop{position:absolute;bottom:100%;left:10px;right:10px;max-width:340px;background:#fff;border:1px solid #7f92b3;border-radius:12px;padding:8px;box-shadow:0 8px 22px #061c5444;display:flex;flex-wrap:wrap;gap:4px;z-index:3}
+.pop button{flex:1 0 auto}#emos button{flex:0 0 46px;padding:0}#emos svg{width:28px;height:28px;vertical-align:middle}
+#send .go{flex:none}#send{display:flex;gap:8px;padding:10px 12px}
+#txt{resize:none;height:54px}
+#fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}#fx svg{position:absolute}
+#chat{position:relative}
+.shake{animation:sh .09s linear 9 alternate}
+@keyframes sh{0%{transform:translate(-9px,5px)}50%{transform:translate(8px,-6px)}100%{transform:translate(-5px,-4px)}}
+#toasts{position:fixed;right:14px;bottom:14px;width:min(270px,80vw);z-index:9;display:grid;gap:8px}
+#toasts button{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;box-shadow:0 8px 24px #061c5477;font-size:14px;width:100%;animation:up .3s}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+dialog{border:0;padding:0;width:min(420px,calc(100vw - 24px));max-height:92%;color:var(--ink)}
+dialog:not([open]){display:none}dialog::backdrop{background:#061c5488}
+dialog .in{padding:4px 18px 18px;overflow:auto}
+#pics,#cols{display:flex;flex-wrap:wrap;gap:10px;padding:4px}
+#pics button{padding:0;min-height:0;border:0;width:52px;height:52px}#pics .sel,#cols .sel{outline:3px solid var(--hot);outline-offset:3px}
+#cols button{width:44px;padding:0}
+.row{display:flex;gap:8px;margin-top:18px}.row button{flex:1}
+@media(max-width:719px){#app{display:block;padding:0}#app>.win{height:100%;border-radius:0;border-width:0}#app #chat{display:none}#app.open #chat{display:flex}#app.open #home{display:none}#back{display:block;color:var(--ink)}#toasts{bottom:auto;top:58px}#log{padding:12px}}
+@media(max-width:400px){#tools>button{padding:0 9px}}
+</style>
+<div id="app" hidden>
+  <section class="win" id="home">
+    <div class="bar">/bunny</div>
+    <div id="me">
+      <button id="mePic" class="pic" aria-label="Editar perfil"></button>
+      <div id="meTxt"><div id="meNick" class="cut"></div><div id="meMsg" class="cut"></div><div id="meSong" class="cut"></div>
+      <select id="st" aria-label="Meu status"><option value="on">Online</option><option value="aw">Ausente</option><option value="bz">Ocupado</option><option value="off">Invisível</option></select></div>
+    </div>
+    <div id="note" role="status">Conectando…</div>
+    <div id="list"></div>
+    <p id="invite">Para chamar alguém, mande o link do app e o código de convite.</p>
+  </section>
+  <section class="win" id="chat">
+    <div class="bar"><button id="back">Voltar</button><span id="ttl" class="cut"></span></div>
+    <div id="who"><div id="wPic" class="pic"></div><div><b id="wNick" class="cut"></b><span id="wMsg"></span></div></div>
+    <div id="log" aria-live="polite"></div>
+    <div id="ty"></div>
+    <div id="tools">
+      <button id="bEmo" type="button" aria-expanded="false" aria-label="Emoticons"></button>
+      <button id="bFx" type="button" aria-expanded="false">Cenas</button>
+      <button id="bNud" type="button">Chamar a atenção</button>
+      <div class="pop" id="emos" hidden></div>
+      <div class="pop" id="fxs" hidden></div>
+    </div>
+    <form id="send"><textarea id="txt" maxlength="1000" aria-label="Mensagem" placeholder="Escreva uma mensagem"></textarea><button class="go">Enviar</button></form>
+    <div id="fx"></div>
+  </section>
+</div>
+<div id="toasts"></div>
+
+<dialog id="prof" class="win"><div class="bar">Meu perfil</div><form class="in" id="pf">
+  <label>Imagem de exibição</label><div id="pics"></div>
+  <label for="file">Ou use uma foto sua</label><input id="file" type="file" accept="image/*">
+  <label for="pNick">Apelido</label><input id="pNick" maxlength="60" required>
+  <label for="pMsg">Frase pessoal</label><input id="pMsg" maxlength="140">
+  <label for="pSong">Ouvindo agora</label><input id="pSong" maxlength="100" placeholder="Artista e música">
+  <label>Cor do meu texto</label><div id="cols"></div>
+  <label for="snd">Sons</label><select id="snd"><option value="1">Ligados</option><option value="0">Desligados</option></select>
+  <div class="row"><button type="button" id="out">Sair da conta</button></div>
+  <div class="row"><button type="button" id="pX">Cancelar</button><button class="go">Salvar</button></div>
+</form></dialog>
+
+<script src="supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
