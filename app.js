@@ -21,6 +21,8 @@ const HEART='<path d="M12 21C3 14 2 9 3 6c2-5 7-4 9 0 2-4 7-5 9 0 1 3 0 8-9 15Z"
 const EM={':)':face(eye+ln('M7 14q5 5 10 0')),':D':face(eye+'<path d="M6 13h12q-1 7-6 7t-6-7Z" fill="#7a1f1f"/>'),';)':face('<circle cx="8" cy="10" r="1.6"/>'+ln('M14 10h4M7 14q5 5 10 0')),':P':face(eye+ln('M7 14h10')+'<path d="M11 14h5v3a2.500 2.500 0 0 1-5 0Z" fill="#f0567a"/>'),':(':face(eye+ln('M7 17q5-5 10 0')),":'(":face(eye+ln('M7 17q5-5 10 0')+'<path d="M7 12q-3 5 0 5t0-5Z" fill="#2a9fe0"/>'),':O':face(eye+'<ellipse cx="12" cy="16" rx="2.500" ry="3.200" fill="#7a1f1f"/>'),'8)':face('<path d="M4 8h16v2a3 3 0 0 1-7 0h-2a3 3 0 0 1-7 0Z"/>'+ln('M8 16q4 3 8 0')),':@':face(eye+ln('M5 6l5 2M19 6l-5 2M7 17q5-4 10 0'),'#ff8a5c'),'<3':S(24,HEART),'(estrela)':S(24,'<path d="m12 1 3.300 7.300 7.700.8-5.800 5.200 1.700 7.700L12 18l-6.900 4 1.700-7.700L1 9.100l7.700-.8Z" fill="#ffc21a" stroke="#a96f00"/>'),'(nota)':S(24,'<path d="M9 4v12.500A3.500 3.500 0 1 1 7 14V2l13-1v13.500A3.500 3.500 0 1 1 18 12V4Z" fill="#5b3fa8"/>')};
 const EK=Object.keys(EM),ERE=new RegExp('('+EK.map(k=>k.replace(/[()*+?.\\^$|]/g,'\\$&')).join('|')+')','g');
 const rich=t=>String(t).split(ERE).map(p=>EM[p]?`<span role="img" aria-label="${esc(p)}">${EM[p]}</span>`:esc(p)).join('');
+const gid=t=>(/^https:\/\/(?:www\.)?giphy\.com\/gifs\/(?:[\w-]*-)?([A-Za-z0-9]{6,40})\/?$/.exec(t)||/^https:\/\/media\d*\.giphy\.com\/media\/([A-Za-z0-9]{6,40})\/[\w.-]+$/.exec(t)||[])[1];
+const gimg=i=>`<img class="gif" alt="GIF" loading="lazy" src="https://media.giphy.com/media/${i}/${still?'200_s':'200'}.gif">`;
 const COL=['#ffe9f1','#ff8fb8','#d7b4ff','#9ccaff','#a3eba9','#ffb78c','#ff9292','#f3e38c'];
 const pic=p=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img||'')?`<img alt="" src="${p.img}">`:S(64,AV[p.av]||AV[0]);
 
@@ -74,11 +76,11 @@ const FX={coracoes:'Chuva de corações',confete:'Confete',ovni:'Disco voador'};
 const hm=t=>new Date(t).toLocaleString('pt-BR',new Date(t).toDateString()===new Date().toDateString()?{hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 function drawLog(stick){const L=$('log');if(!open)return;const end=stick||L.scrollHeight-L.scrollTop-L.clientHeight<90;
   const ms=[...get(open).values()].filter(m=>vis(open,m)).sort((a,b)=>a.t-b.t).slice(-400);
-  L.innerHTML=ms.length?ms.map(m=>{const w=mine(m)?P:who(m.a),n=rich(w.nick),bad=m.bad?` Não enviada.<button data-r="${esc(m.i)}">Tentar de novo</button>`:'';
+  const h=ms.length?ms.map(m=>{const w=mine(m)?P:who(m.a),n=rich(w.nick),bad=m.bad?` Não enviada.<button data-r="${esc(m.i)}">Tentar de novo</button>`:'';
     if(m.k==='n')return `<p class="m x">${mine(m)?'Você chamou a atenção.':n+' chamou a sua atenção!'}${bad}</p>`;
     if(m.k==='w')return `<p class="m x">${mine(m)?'Você':n} mandou: ${esc(FX[m.x]||'uma cena')}${FX[m.x]?`<button data-w="${esc(m.x)}">Ver</button>`:''}${bad}</p>`;
-    return `<p class="m" style="color:${COL[w.col]||COL[0]}"><small>${n} diz (${hm(m.t)}):</small>${rich(m.x)}${bad}</p>`}).join(''):`<p class="m"><small>Nenhuma mensagem ainda. Diga oi!</small></p>`;
-  if(end)L.scrollTop=L.scrollHeight}
+    return `<p class="m" style="color:${COL[w.col]||COL[0]}"><small>${n} diz (${hm(m.t)}):</small>${gid(m.x)?gimg(gid(m.x)):rich(m.x)}${bad}</p>`}).join(''):`<p class="m"><small>Nenhuma mensagem ainda. Diga oi!</small></p>`;
+  if(L._h!==h||L._c!==open){L.innerHTML=h;L._h=h;L._c=open}if(end)L.scrollTop=L.scrollHeight}
 function drawTy(){let t='';if(open===BOT)t=botTy?BP.nick:'';else if(open===ALL)t=[...grpTy.keys()].filter(i=>i!==me&&!blk.has(i)&&people.has(i)).map(i=>who(i).nick).join(', ');else if(open&&dmTy)t=who(open).nick;$('ty').innerHTML=t?rich(t)+' está digitando…':''}
 let q=0;const paint=()=>{if(q||!started)return;q=requestAnimationFrame(()=>{q=0;if(open&&!document.hidden)mark(open);$('chat').classList.toggle('none',!open);drawList();drawTabs();drawAdd();drawHead();drawTy()})};
 const keepTabs=()=>store.set('abas',tabs);
@@ -97,7 +99,7 @@ function toast(c,html){const b=document.createElement('button');b.innerHTML=`<sp
 function arrive(c,m){if(mine(m)||!vis(c,m)||(c!==BOT&&quiet(c)))return;const n=rich(who(m.a).nick);
   if(m.k==='n'){if(!seen(c)&&c!==open)go(c);shake()}
   else if(m.k==='w'){if(open===c)scene(m.x);else{snd.msg();toast(c,`${n} mandou uma cena`)}}
-  else{snd.msg();if(!seen(c))toast(c,`<b>${n} diz:</b><br>${rich(m.x.slice(0,80))}`)}}
+  else{snd.msg();if(!seen(c))toast(c,gid(m.x)?`${n} mandou um GIF`:`<b>${n} diz:</b><br>${rich(m.x.slice(0,80))}`)}}
 
 /* ---------- sending ---------- */
 function put(c,m){get(c).set(m.i,m);if(c===BOT)return botReply(m);push(c,m)}
@@ -106,7 +108,7 @@ async function push(c,m){delete m.bad;
   if(error?.code==='42501'){m.bad=true;say('Vocês precisam ser amigos para conversar. Mande um pedido de amizade.')}else if(error&&error.code!=='23505'){m.bad=true;say('Sem conexão com a turma. Sua mensagem ficou guardada para tentar de novo.')}else say('');drawLog()}
 function emit(k,x=''){if(!open)return;if(open!==BOT&&!db)return say('Ainda sem conexão com a turma. Tente em instantes.');
   put(open,{i:uid(),t:Date.now(),k,x,a:open===BOT?'eu':me});typing(false);drawLog(true);paint()}
-function botReply(m){const r=m.k==='n'?['n','']:m.k==='w'?['w',Object.keys(FX)[Math.random()*3|0]]:['t',/oi|olá|ola/i.test(m.x)?'Oi! Tenta me chamar a atenção :P':`Recebi "${m.x.slice(0,120)}" ;) Agora me manda uma cena!`];
+function botReply(m){const r=m.k==='n'?['n','']:m.k==='w'?['w',Object.keys(FX)[Math.random()*3|0]]:['t',/oi|olá|ola/i.test(m.x)?'Oi! Tenta me chamar a atenção :P':`Recebi "${m.x.slice(0,120)}" ;) Agora me manda uma cena!`];if(gid(m.x))r[1]='Adorei esse GIF :D';
   botTy=true;paint();setTimeout(()=>{botTy=false;const g={i:'b'+Date.now(),t:Date.now(),k:r[0],x:r[1],a:BOT};get(BOT).set(g.i,g);arrive(BOT,g);drawLog();paint()},1300)}
 let tt,isTy=false;function typing(on){clearTimeout(tt);const w=!!on&&st!=='off'&&!!open&&open!==BOT;if(w!==isTy){isTy=w;if(open===ALL)room?.send({type:'broadcast',event:'ty',payload:{id:me,on:w}});else dm?.send({type:'broadcast',event:'ty',payload:{on:w}})}if(w)tt=setTimeout(()=>typing(false),3500)}
 let dT;function joinDm(){if(dm){sb.removeChannel(dm);dm=null}dmTy=false;isTy=false;if(!db||!open||open===ALL||open===BOT)return;
@@ -228,13 +230,29 @@ $('log').onclick=e=>{const w=e.target.dataset.w,r=e.target.dataset.r;if(w)scene(
 $('send').onsubmit=e=>{e.preventDefault();const t=$('txt').value.trim();if(!t||!open)return;if(open!==BOT&&!db)return say('Ainda sem conexão com a turma. Tente em instantes.');emit('t',t);$('txt').value='';drafts[open]='';$('txt').focus()};
 $('txt').oninput=()=>{drafts[open]=$('txt').value;typing(!!$('txt').value)};
 $('txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();$('send').requestSubmit()}};
-const pops=[['bEmo','emos'],['bFx','fxs'],['opt','opts']],pop=(id)=>pops.forEach(([b,p])=>{const on=p===id&&$(p).hidden;$(p).hidden=!on;$(b).setAttribute('aria-expanded',on)});
+const pops=[['bEmo','emos'],['bFx','fxs'],['opt','opts'],['bGif','gifs']],pop=(id)=>pops.forEach(([b,p])=>{const on=p===id&&$(p).hidden;$(p).hidden=!on;$(b).setAttribute('aria-expanded',on)});
 pops.slice(0,2).forEach(([b,p])=>$(b).onclick=()=>pop(p));
 $('bEmo').innerHTML=EM[':)'];
 $('emos').innerHTML=EK.map(k=>`<button type="button" data-e="${esc(k)}" aria-label="${esc(k)}" title="${esc(k)}">${EM[k]}</button>`).join('');
 $('emos').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const t=$('txt');t.setRangeText(b.dataset.e+' ',t.selectionStart,t.selectionEnd,'end');drafts[open]=t.value;pop();t.focus()};
 $('fxs').innerHTML=Object.entries(FX).map(([k,n])=>`<button type="button" data-f="${k}">${n}</button>`).join('');
 $('fxs').onclick=e=>{const k=e.target.dataset.f;if(k){pop();if(open===BOT||db)scene(k);emit('w',k)}};
+/* GIFs do GIPHY: a busca sai direto do navegador, como o GIPHY pede */
+let gKey,gN=0,gT;
+async function gifs(q){const n=++gN,G=$('gifL'),m=t=>{$('gifM').textContent=t;$('gifM').hidden=!t};m('Carregando…');
+  try{
+    if(!gKey){const {data,error}=await sb.functions.invoke('gifs');if(error)throw error;gKey=data.chave}
+    if(!gKey){G.innerHTML='';return m('Os GIFs ainda não foram ativados. Falta a chave do GIPHY.')}
+    const u=new URL('https://api.giphy.com/v1/gifs/'+(q?'search':'trending'));Object.entries({api_key:gKey,limit:24,rating:'pg-13',bundle:'messaging_non_clips',...(q?{q:q.slice(0,50),lang:'pt'}:{})}).forEach(([k,v])=>u.searchParams.set(k,v));
+    const R=await fetch(u);if(n!==gN)return;
+    if(R.status===429)return m('Muitas buscas nesta hora. Espere um pouco e tente de novo.');if(R.status===401||R.status===403){gKey='';return m('A chave do GIPHY não foi aceita. Confira se ela está certa.')}if(!R.ok)throw 0;
+    const L=(await R.json()).data.filter(g=>/^[A-Za-z0-9]{6,40}$/.test(g.id)&&/^https:\/\/media\d*\.giphy\.com\//.test(g.images?.fixed_width_small?.url||g.images?.fixed_width?.url||''));if(n!==gN)return;
+    G.innerHTML=L.map(g=>`<button type="button" data-g="${g.id}" aria-label="${esc(g.title||'GIF')}"><img alt="" loading="lazy" src="${esc((g.images.fixed_width_small?.url)||g.images.fixed_width.url)}"></button>`).join('');G.scrollTop=0;m(L.length?'':'Nenhum GIF com essas palavras.')
+  }catch{if(n===gN)m('Não consegui buscar os GIFs agora. Tente de novo.')}}
+$('bGif').onclick=()=>{pop('gifs');if(!$('gifs').hidden){if(!db){$('gifM').textContent='Ainda sem conexão com a turma.';return}if(!$('gifL').children.length)gifs($('gifQ').value.trim());if(innerWidth>719)$('gifQ').focus()}};
+$('gifF').onsubmit=e=>{e.preventDefault();clearTimeout(gT);gifs($('gifQ').value.trim())};
+$('gifQ').oninput=()=>{clearTimeout(gT);gT=setTimeout(()=>gifs($('gifQ').value.trim()),900)};
+$('gifL').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!open)return;pop();emit('t','https://giphy.com/gifs/'+b.dataset.g)};
 let nT=0;$('bNud').onclick=()=>{if(Date.now()-nT<5000)return;if(open!==BOT&&!db)return emit('n');nT=Date.now();$('bNud').disabled=true;setTimeout(()=>$('bNud').disabled=false,5000);shake();emit('n')};
 let ed;const drawEd=()=>{$('pics').innerHTML=(ed.img?`<button type="button" class="pic sel" aria-label="Sua foto">${pic(ed)}</button>`:'')+AV.map((a,i)=>`<button type="button" class="pic ${!ed.img&&ed.av===i?'sel':''}" data-n="${i}" aria-label="Imagem ${i+1}">${S(64,a)}</button>`).join('');$('cols').innerHTML=COL.map((c,i)=>`<button type="button" class="${ed.col===i?'sel':''}" style="background:${c}" data-n="${i}" aria-label="Cor ${i+1}"></button>`).join('')};
 $('mePic').onclick=()=>{ed={...P};$('pNick').value=P.nick;$('pMsg').value=P.msg;$('pSong').value=P.song;$('snd').value=P.snd?'1':'0';$('file').value='';$('ntfM').textContent='';$('ntf').value=store.get('push',null)&&canPush&&Notification.permission==='granted'?'1':'0';drawEd();$('prof').showModal()};

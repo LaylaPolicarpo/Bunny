@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>/bunny</title>
 <meta name="description" content="O messenger da nossa turma">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://htkodjpxxhhyaoqimdod.supabase.co wss://htkodjpxxhhyaoqimdod.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://media.giphy.com https://*.giphy.com; connect-src 'self' https://htkodjpxxhhyaoqimdod.supabase.co wss://htkodjpxxhhyaoqimdod.supabase.co https://api.giphy.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0608">
@@ -112,6 +112,11 @@ label{display:block;font-size:14px;margin:12px 0 4px}
 .m.x{color:var(--hot);font-size:14px;border-block:1px dashed #8d4a63;padding:5px 0}
 .m button{min-height:32px;font-size:13px;margin-left:6px}
 [role=img] svg{width:1.4em;height:1.4em;vertical-align:-.35em}
+.gif{display:block;height:180px;max-width:100%;object-fit:contain;object-position:left;border-radius:12px;margin-top:4px}
+#gifs{display:block;max-width:420px}#gifF{margin:0 0 8px}#gifM{font-size:14px;color:var(--soft);margin:4px 4px 8px}
+#gifL{columns:3;column-gap:6px;max-height:min(300px,38vh);overflow-y:auto;overscroll-behavior:contain}
+#gifL button{display:block;width:100%;padding:0;min-height:40px;margin:0 0 6px;border:0;border-radius:9px;overflow:hidden;background:#3b1826;box-shadow:none;break-inside:avoid}#gifL img{display:block;width:100%}
+#gifP{display:block;margin:8px 4px 0;font-size:13px;font-weight:700;color:#fff;text-decoration:none}
 #ty{height:22px;padding:0 16px;font-size:13px;color:var(--soft)}
 #tools{display:flex;gap:6px;padding:7px 12px;background:var(--pale);border-top:1px solid var(--line);position:relative}
 #tools>button{padding:0 11px;font-size:14px;display:flex;align-items:center;gap:7px}
@@ -172,10 +177,12 @@ dialog .in{padding:4px 18px 18px;overflow:auto}
     <div id="ty"></div>
     <div id="tools">
       <button id="bEmo" type="button" aria-expanded="false" aria-label="Emoticons"></button>
+      <button id="bGif" type="button" aria-expanded="false">GIF</button>
       <button id="bFx" type="button" aria-expanded="false">Cenas</button>
       <button id="bNud" type="button">Chamar a atenção</button>
       <div class="pop" id="emos" hidden></div>
       <div class="pop" id="fxs" hidden></div>
+      <div class="pop" id="gifs" hidden><form id="gifF"><input id="gifQ" type="search" maxlength="50" placeholder="Buscar GIF" aria-label="Buscar GIF" autocomplete="off" enterkeyhint="search"></form><p id="gifM" role="status" hidden></p><div id="gifL"></div><a id="gifP" href="https://giphy.com" target="_blank" rel="noopener">Powered By GIPHY</a></div>
     </div>
     <form id="send"><textarea id="txt" maxlength="1000" aria-label="Mensagem" placeholder="Escreva uma mensagem"></textarea><button class="go">Enviar</button></form>
     <div id="fx"></div>
