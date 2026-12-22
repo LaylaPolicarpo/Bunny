@@ -306,7 +306,7 @@ let gKey,gN=0,gT;
 async function gifs(q){const n=++gN,G=$('gifL'),m=t=>{$('gifM').textContent=t;$('gifM').hidden=!t};m('Carregando…');
   try{
     if(!gKey){const {data,error}=await sb.functions.invoke('gifs');if(error)throw error;gKey=data.chave}
-    if(!gKey){G.innerHTML='';return m('Os GIFs ainda não foram ativados. Falta a chave do GIPHY.')}
+    if(!gKey){G.innerHTML='';return m('Os GIFs ainda não estão ligados por aqui. Em breve!')}
     const u=new URL('https://api.giphy.com/v1/gifs/'+(q?'search':'trending'));Object.entries({api_key:gKey,limit:24,rating:'pg-13',bundle:'messaging_non_clips',...(q?{q:q.slice(0,50),lang:'pt'}:{})}).forEach(([k,v])=>u.searchParams.set(k,v));
     const R=await fetch(u);if(n!==gN)return;
     if(R.status===429)return m('Muitas buscas nesta hora. Espere um pouco e tente de novo.');if(R.status===401||R.status===403){gKey='';return m('A chave do GIPHY não foi aceita. Confira se ela está certa.')}if(!R.ok)throw 0;
@@ -325,6 +325,10 @@ $('cols').onclick=e=>{const b=e.target.closest('[data-n]');if(b){ed.col=+b.datas
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=112;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,112,112);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,112,112);ed.img=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(im.src);drawEd()};im.src=URL.createObjectURL(f)};
 $('pX').onclick=()=>$('prof').close();
 $('pf').onsubmit=e=>{e.preventDefault();P={...ed,nick:$('pNick').value.trim()||P.nick,msg:$('pMsg').value.trim(),song:$('pSong').value.trim(),snd:$('snd').value==='1'};$('prof').close();saveP();drawMe();drawLog()};
+/* teclado do celular: a conversa encolhe junto, sem perder o topo nem a ultima mensagem */
+let atEnd=true;$('log').addEventListener('scroll',()=>{const L=$('log');atEnd=L.scrollHeight-L.scrollTop-L.clientHeight<90},{passive:true});
+new ResizeObserver(()=>{if(atEnd)$('log').scrollTop=$('log').scrollHeight}).observe($('log'));
+if(window.visualViewport){const fit=()=>{const v=visualViewport;if(v.scale>1.05)return;document.body.style.height=v.height<innerHeight-60?v.height+'px':'';if(scrollY||v.offsetTop)scrollTo(0,0)};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 let idle;const wake=()=>{clearTimeout(idle);if(auto){auto=false;st='on';setSt();drawMe()}idle=setTimeout(()=>{if(started&&st==='on'){auto=true;st='aw';setSt();drawMe()}},300000)};
 ['pointerdown','keydown'].forEach(n=>addEventListener(n,wake,true));wake();
 document.addEventListener('visibilitychange',paint);
