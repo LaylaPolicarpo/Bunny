@@ -21,7 +21,7 @@ const HEART='<path d="M12 21C3 14 2 9 3 6c2-5 7-4 9 0 2-4 7-5 9 0 1 3 0 8-9 15Z"
 const EM={':)':face(eye+ln('M7 14q5 5 10 0')),':D':face(eye+'<path d="M6 13h12q-1 7-6 7t-6-7Z" fill="#7a1f1f"/>'),';)':face('<circle cx="8" cy="10" r="1.6"/>'+ln('M14 10h4M7 14q5 5 10 0')),':P':face(eye+ln('M7 14h10')+'<path d="M11 14h5v3a2.500 2.500 0 0 1-5 0Z" fill="#f0567a"/>'),':(':face(eye+ln('M7 17q5-5 10 0')),":'(":face(eye+ln('M7 17q5-5 10 0')+'<path d="M7 12q-3 5 0 5t0-5Z" fill="#2a9fe0"/>'),':O':face(eye+'<ellipse cx="12" cy="16" rx="2.500" ry="3.200" fill="#7a1f1f"/>'),'8)':face('<path d="M4 8h16v2a3 3 0 0 1-7 0h-2a3 3 0 0 1-7 0Z"/>'+ln('M8 16q4 3 8 0')),':@':face(eye+ln('M5 6l5 2M19 6l-5 2M7 17q5-4 10 0'),'#ff8a5c'),'<3':S(24,HEART),'(estrela)':S(24,'<path d="m12 1 3.300 7.300 7.700.8-5.800 5.200 1.700 7.700L12 18l-6.900 4 1.700-7.700L1 9.100l7.700-.8Z" fill="#ffc21a" stroke="#a96f00"/>'),'(nota)':S(24,'<path d="M9 4v12.500A3.500 3.500 0 1 1 7 14V2l13-1v13.500A3.500 3.500 0 1 1 18 12V4Z" fill="#5b3fa8"/>')};
 const EK=Object.keys(EM),ERE=new RegExp('('+EK.map(k=>k.replace(/[()*+?.\\^$|]/g,'\\$&')).join('|')+')','g');
 const rich=t=>String(t).split(ERE).map(p=>EM[p]?`<span role="img" aria-label="${esc(p)}">${EM[p]}</span>`:esc(p)).join('');
-const COL=['#0b1c45','#c2185b','#6a2bb8','#0b62b0','#1b7a2a','#b03a00','#a01515','#5c5200'];
+const COL=['#ffe9f1','#ff8fb8','#d7b4ff','#9ccaff','#a3eba9','#ffb78c','#ff9292','#f3e38c'];
 const pic=p=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.img||'')?`<img alt="" src="${p.img}">`:S(64,AV[p.av]||AV[0]);
 
 /* ---------- sounds: replace these note lists (or load files) with your own ---------- */
@@ -121,7 +121,37 @@ let trying;async function connect(){
      Object.entries(room.presenceState()).forEach(([id,ms])=>ms.forEach(m=>{if(!rank[m.st])return;const o=live.get(id);live.set(id,{st:o&&rank[o.st]>rank[m.st]?o.st:m.st,ty:m.ty===true||o?.ty===ALL?ALL:null})}));
      if(calm)live.forEach((_,i)=>{if(!was.has(i)&&i!==me&&people.has(i)){snd.in();toast(i,`<b>${rich(who(i).nick)}</b><br>acabou de entrar`)}});paint()})
    .subscribe(async s=>{ready=s==='SUBSCRIBED';if(ready){say('');setSt();if(!first&&await sync()){drawLog();paint()}first=false}else if(s!=='CLOSED'){live.clear();paint();say('Reconectando…')}});
-  joinDm()}
+  joinDm();goPush();pushCheck()}
+/* ---------- avisos com o app fechado ---------- */
+const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inst=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+const b64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const curSub=async()=>canPush?(await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription())||null:null;
+let vapid;const getKey=async()=>vapid??=(await (await fetch('https://htkodjpxxhhyaoqimdod.supabase.co/functions/v1/avisar')).json()).chave;
+async function pushOn(){
+  if(!canPush)return iOS&&!inst?'No iPhone, primeiro adicione o /bunny à Tela de Início e abra pelo ícone.':'Este navegador não aceita avisos com o app fechado.';
+  try{
+    if(await Notification.requestPermission()!=='granted')return 'Os avisos estão bloqueados. Libere as notificações do /bunny nos ajustes do celular.';
+    const key=b64(await getKey()),reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
+    if(s&&s.options.applicationServerKey&&String(new Uint8Array(s.options.applicationServerKey))!==String(key)){await s.unsubscribe();s=null}
+    s??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    const j=s.toJSON(),{error}=await sb.rpc('salvar_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+    if(error)throw error;store.set('push',true);return ''
+  }catch{return 'Não consegui ativar agora. Tente de novo em instantes.'}}
+async function pushOff(){store.set('push',false);try{const s=await curSub();if(s){await sb.rpc('remover_push',{p_endpoint:s.endpoint});await s.unsubscribe()}}catch{}}
+async function pushCheck(){const want=store.get('push',null);
+  if(want&&canPush&&Notification.permission==='granted')return void pushOn();
+  if(want!==null||store.get('pushAdiado',0)>Date.now()-6048e5)return;
+  if(canPush&&Notification.permission!=='denied'){$('pushT').textContent='Quer receber as mensagens mesmo com o /bunny fechado?';$('push').hidden=false}
+  else if(iOS&&!inst){$('pushT').textContent='Para receber avisos no iPhone, toque em Compartilhar, depois em Adicionar à Tela de Início, e abra pelo ícone.';$('pushB').hidden=true;$('push').hidden=false}}
+$('pushB').onclick=async()=>{$('pushB').disabled=true;const m=await pushOn();$('pushB').disabled=false;$('push').hidden=!m;if(m)$('pushT').textContent=m;else toast(BOT,'<b>Avisos ligados!</b><br>Agora dá para fechar o app tranquila.')};
+$('pushN').onclick=()=>{store.set('pushAdiado',Date.now());$('push').hidden=true};
+$('ntf').onchange=async e=>{const on=e.target.value==='1';$('ntfM').textContent=on?'Ativando…':'';if(on){const m=await pushOn();$('ntfM').textContent=m||'Avisos ligados neste aparelho.';if(m)e.target.value='0';else $('push').hidden=true}else await pushOff()};
+let goTo=location.hash.startsWith('#c-')?decodeURIComponent(location.hash.slice(3)):'';
+const goPush=()=>{if(goTo&&db&&(goTo===ALL||people.has(goTo)))go(goTo);if(db)goTo=''};
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(typeof e.data?.abrir==='string'){goTo=e.data.abrir;goPush()}});
+if(location.hash)history.replaceState(null,'',location.pathname);
+
 function start(){if(started)return;started=true;$('login').hidden=true;$('app').hidden=false;drawMe();open=innerWidth>719?BOT:null;if(open)go(open);drawList();connect()}
 async function enter(){const {data}=await sb.auth.getSession();if(!data.session)return false;me=data.session.user.id;start();return true}
 
@@ -139,7 +169,7 @@ $('enter').onsubmit=async e=>{e.preventDefault();const b=$('goB'),email=$('mail'
     if(!msg){st=$('st0').value;$('pw').value='';if(await enter())snd.in()}
   }catch{msg='Sem conexão. Confira sua internet.'}
   b.disabled=false;$('err').textContent=msg};
-$('out').onclick=async()=>{await sb.auth.signOut({scope:'local'});location.reload()};
+$('out').onclick=async()=>{await pushOff();store.set('push',null);await sb.auth.signOut({scope:'local'});location.reload()};
 addEventListener('pointerdown',()=>{try{ac??=new (window.AudioContext||webkitAudioContext)();ac.state==='suspended'&&ac.resume()}catch{}});
 $('list').onclick=e=>{const b=e.target.closest('[data-c]');if(b)go(b.dataset.c)};
 $('back').onclick=()=>{typing(false);open=null;joinDm();$('app').classList.remove('open');paint()};
@@ -157,7 +187,7 @@ $('fxs').innerHTML=Object.entries(FX).map(([k,n])=>`<button type="button" data-f
 $('fxs').onclick=e=>{const k=e.target.dataset.f;if(k){pop();if(open===BOT||db)scene(k);emit('w',k)}};
 let nT=0;$('bNud').onclick=()=>{if(Date.now()-nT<5000)return;if(open!==BOT&&!db)return emit('n');nT=Date.now();$('bNud').disabled=true;setTimeout(()=>$('bNud').disabled=false,5000);shake();emit('n')};
 let ed;const drawEd=()=>{$('pics').innerHTML=(ed.img?`<button type="button" class="pic sel" aria-label="Sua foto">${pic(ed)}</button>`:'')+AV.map((a,i)=>`<button type="button" class="pic ${!ed.img&&ed.av===i?'sel':''}" data-n="${i}" aria-label="Imagem ${i+1}">${S(64,a)}</button>`).join('');$('cols').innerHTML=COL.map((c,i)=>`<button type="button" class="${ed.col===i?'sel':''}" style="background:${c}" data-n="${i}" aria-label="Cor ${i+1}"></button>`).join('')};
-$('mePic').onclick=()=>{ed={...P};$('pNick').value=P.nick;$('pMsg').value=P.msg;$('pSong').value=P.song;$('snd').value=P.snd?'1':'0';$('file').value='';drawEd();$('prof').showModal()};
+$('mePic').onclick=()=>{ed={...P};$('pNick').value=P.nick;$('pMsg').value=P.msg;$('pSong').value=P.song;$('snd').value=P.snd?'1':'0';$('file').value='';$('ntfM').textContent='';$('ntf').value=store.get('push',null)&&canPush&&Notification.permission==='granted'?'1':'0';drawEd();$('prof').showModal()};
 $('pics').onclick=e=>{const b=e.target.closest('[data-n]');if(b){ed.av=+b.dataset.n;ed.img='';drawEd()}};
 $('cols').onclick=e=>{const b=e.target.closest('[data-n]');if(b){ed.col=+b.dataset.n;drawEd()}};
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=112;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,112,112);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,112,112);ed.img=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(im.src);drawEd()};im.src=URL.createObjectURL(f)};

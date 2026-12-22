@@ -7,30 +7,30 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://htkodjpxxhhyaoqimdod.supabase.co wss://htkodjpxxhhyaoqimdod.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1552c4">
+<meta name="theme-color" content="#0a0608">
 <meta name="apple-mobile-web-app-title" content="/bunny">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;700&family=Michroma&display=swap">
 <style>
-/* Y2K: one palette in both themes. Ice blue leads, liquid chrome supports, hot pink is the accent, lime marks online. */
-:root,:root[data-theme]{color-scheme:light;--pool:#2f7fe6;--deep:#0a2a6b;--ink:#0b1c45;--soft:#475a85;--line:#b9cdea;--pale:#e8f1fd;--hot:#d6067f;--on:#6fd400;--chrome:linear-gradient(180deg,#fff 0%,#dfe6ef 22%,#a9b6c8 48%,#8292aa 51%,#c9d4e2 72%,#f8fbff 100%);--aw:#e59a00;--bz:#d02b2b;--off:#8a9ba1}
+/* Y2K noturno: preto absoluto, pelucia rosa e cromado rosado. Uma paleta so, nos dois temas. */
+:root,:root[data-theme]{color-scheme:dark;--deep:#2b0b1b;--ink:#ffe9f1;--soft:#d3a3b6;--line:#4a2535;--panel:#140b10;--pale:#22121a;--hot:#ff86b0;--on:#a6ff3d;--chrome:linear-gradient(180deg,#fff 0%,#f6dfe7 22%,#c493a5 48%,#6e4353 51%,#d9b0bf 72%,#fff3f7 100%);--aw:#ffc23a;--bz:#ff4545;--off:#8d7780}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-body{background:var(--pool) linear-gradient(170deg,#1552c4 0%,#4ea2f5 45%,#c9ebff 100%);color:var(--ink);font:500 16px/1.45 "Exo 2",Verdana,Tahoma,sans-serif;overflow:hidden}
+body{background:#050304 radial-gradient(90% 60% at 50% 42%,#4a1a2e 0%,#1b0a12 55%,#050304 100%);color:var(--ink);font:500 16px/1.45 "Exo 2",Verdana,Tahoma,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border:1px solid #7f92b3;border-radius:22px;background:linear-gradient(#fff 0%,#eef3fa 45%,#c8d4e5 52%,#f1f6fd 100%);box-shadow:inset 0 0 0 1px #fff;padding:0 16px}
-button:hover{background:linear-gradient(#fff 0%,#dcebff 45%,#a9cdf8 52%,#e4f2ff 100%)}
-button.go{background:linear-gradient(#f23fa9 0%,#dd1088 48%,#b8006b 52%,#d6067f 100%);border-color:#8f0053;box-shadow:inset 0 1px 0 #ffb3dd;color:#fff;font-weight:700}
+button{cursor:pointer;min-height:44px;border:1px solid #8d5a6c;border-radius:22px;color:var(--deep);background:linear-gradient(#fff 0%,#fbeaf0 45%,#d6b2c0 52%,#fdf1f5 100%);box-shadow:inset 0 0 0 1px #fff;padding:0 16px}
+button:hover{background:linear-gradient(#fff 0%,#ffd9e6 45%,#f59bbb 52%,#ffe3ec 100%)}
+button.go{background:linear-gradient(#ffc0d5 0%,#ff93b7 48%,#f0709c 52%,#ff9dbe 100%);border-color:#7a2f4a;box-shadow:inset 0 1px 0 #ffe9f1;color:#2b0b1b;font-weight:700}
 button:disabled{opacity:.5;cursor:default}
-input,select,textarea{border:1px solid #7f92b3;border-radius:14px;box-shadow:inset 0 2px 5px #0a2a6b26;background:#fff;padding:9px 11px;min-height:44px;width:100%}
-:focus-visible{outline:3px solid #ff7cc6;outline-offset:1px}
+input,select,textarea{border:1px solid #8d5a6c;border-radius:14px;box-shadow:inset 0 2px 6px #000a;background-color:#1c1016;padding:9px 11px;min-height:44px;width:100%}
+:focus-visible{outline:3px solid #ffb3cc;outline-offset:1px}
 label{display:block;font-size:14px;margin:12px 0 4px}
-.win{background:linear-gradient(#fff,#fff) padding-box,var(--chrome) border-box;border:6px solid transparent;border-radius:28px;box-shadow:0 0 0 1px #53678c,0 16px 38px #061c5470;overflow:hidden;display:flex;flex-direction:column}
-.bar{background:linear-gradient(#fff 0%,#e6ecf5 40%,#bccadd 50%,#dbe5f1 70%,#fbfdff 100%);color:var(--deep);font-family:Michroma,"Exo 2",sans-serif;font-size:14px;text-shadow:0 1px 0 #fff;border-bottom:1px solid #6d7f9f;padding:8px 12px;display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
-.pic{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--c,var(--off));background:#cfe}
+.win{background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--chrome) border-box;border:6px solid transparent;border-radius:28px;box-shadow:0 0 0 1px #3a1a28,0 16px 44px #000b;overflow:hidden;display:flex;flex-direction:column}
+.bar{background:linear-gradient(#fff 0%,#fae6ed 40%,#dcb4c3 50%,#f0d3de 70%,#fff7fa 100%);color:var(--deep);font-family:Michroma,"Exo 2",sans-serif;font-size:14px;text-shadow:0 1px 0 #fff;border-bottom:1px solid #6e4353;padding:8px 12px;display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
+.pic{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 2px #140b10,0 0 0 4px var(--c,var(--off));background:#2b0b1b}
 .pic svg,.pic img{width:100%;height:100%;display:block;object-fit:cover}
 .on{--c:var(--on)}.aw{--c:var(--aw)}.bz{--c:var(--bz)}.off{--c:var(--off)}
 .cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -43,24 +43,24 @@ label{display:block;font-size:14px;margin:12px 0 4px}
 #login{height:100%;overflow:auto;display:grid;place-items:center;padding:16px}
 #login form{width:min(360px,100%);padding-bottom:18px}
 #login .in{padding:4px 22px 0}
-#login h1{font:400 32px/1.3 Michroma,"Exo 2",sans-serif;margin:8px 0 2px;padding-bottom:5px;background:linear-gradient(#5b74a8 0%,#0a2a6b 48%,#51699a 54%,#0a2a6b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+#login h1{font:400 32px/1.3 Michroma,"Exo 2",sans-serif;margin:8px 0 2px;padding-bottom:5px;background:linear-gradient(#fff 0%,#ffc4d7 46%,#e0799c 54%,#ffd9e5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
 #login p{margin:0;text-align:center;font-size:14px;color:var(--soft)}
 #login .go{width:100%;margin-top:18px}
-#sw{width:100%;margin-top:10px}#login #err{color:#b00050;margin-top:12px}#login #err:empty{display:none}
-#mark{display:block;width:140px;height:140px;margin:16px auto 0;border-radius:34px;border:5px solid transparent;background:var(--chrome) border-box;box-shadow:0 0 0 1px #53678c,0 8px 20px #061c5455}
+#sw{width:100%;margin-top:10px}#login #err{color:#ff9d9d;margin-top:12px}#login #err:empty{display:none}
+#mark{display:block;width:140px;height:140px;margin:16px auto 0;border-radius:34px;border:5px solid transparent;background:var(--chrome) border-box;box-shadow:0 0 0 1px #3a1a28,0 0 34px #ff7fa966}
 </style>
 <svg id="sky" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
-    <linearGradient id="cr" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset=".28" stop-color="#cfdcec"/><stop offset=".47" stop-color="#5f7aa8"/><stop offset=".53" stop-color="#24428a"/><stop offset=".62" stop-color="#9fc4ee"/><stop offset=".82" stop-color="#f4faff"/><stop offset="1" stop-color="#8ea6c9"/></linearGradient>
-    <radialGradient id="bb" cx=".35" cy=".28"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#fff" stop-opacity=".15"/><stop offset=".78" stop-color="#8fd0ff" stop-opacity=".15"/><stop offset=".93" stop-color="#ff8fd0" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".8"/></radialGradient>
-    <path id="sp" d="M0-40Q4-4 40 0 4 4 0 40-4 4-40 0-4-4 0-40Z"/>
+    <linearGradient id="cr" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset=".22" stop-color="#eec9d6"/><stop offset=".45" stop-color="#8a4c62"/><stop offset=".53" stop-color="#1d0810"/><stop offset=".63" stop-color="#d9809f"/><stop offset=".82" stop-color="#ffeef4"/><stop offset="1" stop-color="#7a4256"/></linearGradient>
+    <radialGradient id="bb" cx=".35" cy=".28"><stop stop-color="#fff" stop-opacity=".8"/><stop offset=".3" stop-color="#ffd5e3" stop-opacity=".1"/><stop offset=".78" stop-color="#ff9dc0" stop-opacity=".14"/><stop offset=".93" stop-color="#ff7fa9" stop-opacity=".55"/><stop offset="1" stop-color="#ffd5e3" stop-opacity=".35"/></radialGradient>
+    <path id="sp" d="M0-52Q2-3 34 0 2 3 0 52-2 3-34 0-2-3 0-52Z"/>
   </defs>
-  <g fill="none" stroke="#fff" opacity=".5"><ellipse cx="400" cy="300" rx="430" ry="120" transform="rotate(-24 400 300)" stroke-width="2"/><ellipse cx="400" cy="300" rx="470" ry="150" transform="rotate(-24 400 300)"/><ellipse cx="400" cy="300" rx="330" ry="250" transform="rotate(18 400 300)"/></g>
+  <g fill="none" stroke="#ff9dbe" opacity=".45"><ellipse cx="400" cy="300" rx="430" ry="120" transform="rotate(-24 400 300)" stroke-width="2"/><ellipse cx="400" cy="300" rx="470" ry="150" transform="rotate(-24 400 300)"/><ellipse cx="400" cy="300" rx="330" ry="250" transform="rotate(18 400 300)"/></g>
   <path d="M-20 90C60 20 130 60 150 120s90 40 80 110-90 50-130 100S-20 330-20 250Z" fill="url(#cr)"/>
   <path d="M820 330c-80-30-110 20-150 60s-110 10-120 80 60 60 90 100 120 60 180 40Z" fill="url(#cr)"/>
   <g fill="url(#cr)"><circle cx="262" cy="98" r="20"/><circle cx="296" cy="62" r="9"/><circle cx="560" cy="380" r="16"/><circle cx="528" cy="350" r="7"/></g>
   <g fill="url(#bb)"><circle cx="655" cy="130" r="88"/><circle cx="545" cy="70" r="28"/><circle cx="130" cy="470" r="64"/><circle cx="225" cy="530" r="24"/><circle cx="740" cy="260" r="26"/></g>
-  <g fill="#fff"><use href="#sp" x="330" y="150"/><use href="#sp" transform="translate(590 235) scale(.5)"/><use href="#sp" transform="translate(60 395) scale(.6)"/><use href="#sp" transform="translate(720 40) scale(.45)"/></g>
+  <g fill="#ffe3ec"><use href="#sp" x="330" y="150"/><use href="#sp" transform="translate(590 235) scale(.5)"/><use href="#sp" transform="translate(60 395) scale(.6)"/><use href="#sp" transform="translate(720 40) scale(.45)"/></g>
 </svg>
 
 <main id="login">
@@ -88,18 +88,19 @@ label{display:block;font-size:14px;margin:12px 0 4px}
 <style>
 #app{height:100%;display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;padding:14px;max-width:1240px;margin:auto}
 #app>.win{min-height:0}
-#me{display:flex;gap:12px;padding:12px;background:linear-gradient(#cfe4ff,#fff);align-items:center;border-bottom:1px solid var(--line)}
+#me{display:flex;gap:12px;padding:12px;background:linear-gradient(#3b1826,var(--panel));align-items:center;border-bottom:1px solid var(--line)}
 #mePic{width:62px;height:62px;padding:0;min-height:0;border:0}
 #meTxt{flex:1}
 #meNick{font-weight:700}#meMsg,#meSong{font-size:13px;color:var(--soft)}
 #st{min-height:36px;padding:4px 8px;margin-top:5px;font-size:14px}
-#note{background:#ffe3f3;font-size:13px;padding:8px 14px;border-bottom:1px solid #f5a9d3}
+#note{background:#3b1826;font-size:13px;padding:8px 14px;border-bottom:1px solid #7a4256}
+#push{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#3b1826;border-bottom:1px solid #7a4256;font-size:14px}#push span{flex:1 1 100%}#push button{flex:1;font-size:14px}
 #list{flex:1;overflow:auto;padding:6px}
 #list h2{font-size:13px;margin:10px 8px 4px;color:var(--soft)}
 .ct{display:flex;width:100%;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:7px 8px;min-height:58px}
-.ct{box-shadow:none}.ct:hover,.ct.sel{background:linear-gradient(#e6f2ff,#c3defc)}
+.ct{box-shadow:none;color:var(--ink)}.ct:hover,.ct.sel{background:linear-gradient(#54243a,#34141f)}
 .ct>span:nth-child(2){flex:1}.ct b,.ct small{display:block}.ct small{font-size:13px;color:var(--soft)}
-.ct i{font-style:normal;background:var(--hot);color:#fff;border-radius:20px;font-size:13px;font-weight:700;padding:1px 8px}
+.ct i{font-style:normal;background:var(--hot);color:#2b0b1b;border-radius:20px;font-size:13px;font-weight:700;padding:1px 8px}
 .ct.new b{color:var(--hot)}
 #invite{font-size:13px;color:var(--soft);padding:10px 14px;border-top:1px solid var(--line);margin:0;background:var(--pale)}
 #chat .bar span{flex:1}#back{display:none;min-height:36px;padding:0 10px}
@@ -108,14 +109,14 @@ label{display:block;font-size:14px;margin:12px 0 4px}
 #log{flex:1;overflow:auto;padding:12px 16px;overscroll-behavior:contain}
 .m{margin:0 0 9px;overflow-wrap:anywhere;white-space:pre-wrap}
 .m small{display:block;color:var(--soft);font-size:13px;white-space:normal}
-.m.x{color:var(--hot);font-size:14px;border-block:1px dashed #f08cc3;padding:5px 0}
+.m.x{color:var(--hot);font-size:14px;border-block:1px dashed #8d4a63;padding:5px 0}
 .m button{min-height:32px;font-size:13px;margin-left:6px}
 [role=img] svg{width:1.4em;height:1.4em;vertical-align:-.35em}
 #ty{height:22px;padding:0 16px;font-size:13px;color:var(--soft)}
 #tools{display:flex;gap:6px;padding:7px 12px;background:var(--pale);border-top:1px solid var(--line);position:relative}
 #tools>button{padding:0 11px;font-size:14px;display:flex;align-items:center;gap:7px}
 #tools svg{width:22px;height:22px;flex:none}
-.pop{position:absolute;bottom:100%;left:10px;right:10px;max-width:340px;background:#fff;border:1px solid #7f92b3;border-radius:12px;padding:8px;box-shadow:0 8px 22px #061c5444;display:flex;flex-wrap:wrap;gap:4px;z-index:3}
+.pop{position:absolute;bottom:100%;left:10px;right:10px;max-width:340px;background:#22121a;border:1px solid #8d5a6c;border-radius:12px;padding:8px;box-shadow:0 8px 22px #000c;display:flex;flex-wrap:wrap;gap:4px;z-index:3}
 .pop button{flex:1 0 auto}#emos button{flex:0 0 46px;padding:0}#emos svg{width:28px;height:28px;vertical-align:middle}
 #send .go{flex:none}#send{display:flex;gap:8px;padding:10px 12px}
 #txt{resize:none;height:54px}
@@ -124,16 +125,16 @@ label{display:block;font-size:14px;margin:12px 0 4px}
 .shake{animation:sh .09s linear 9 alternate}
 @keyframes sh{0%{transform:translate(-9px,5px)}50%{transform:translate(8px,-6px)}100%{transform:translate(-5px,-4px)}}
 #toasts{position:fixed;right:14px;bottom:14px;width:min(270px,80vw);z-index:9;display:grid;gap:8px}
-#toasts button{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;box-shadow:0 8px 24px #061c5477;font-size:14px;width:100%;animation:up .3s}
+#toasts .pic{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c,var(--off))}#toasts button{display:flex;gap:12px;align-items:center;text-align:left;padding:10px;box-shadow:0 8px 24px #000c;font-size:14px;width:100%;animation:up .3s}
 @keyframes up{from{transform:translateY(60px);opacity:0}}
 dialog{border:0;padding:0;width:min(420px,calc(100vw - 24px));max-height:92%;color:var(--ink)}
-dialog:not([open]){display:none}dialog::backdrop{background:#061c5488}
+dialog:not([open]){display:none}dialog::backdrop{background:#000b}
 dialog .in{padding:4px 18px 18px;overflow:auto}
 #pics,#cols{display:flex;flex-wrap:wrap;gap:10px;padding:4px}
 #pics button{padding:0;min-height:0;border:0;width:52px;height:52px}#pics .sel,#cols .sel{outline:3px solid var(--hot);outline-offset:3px}
 #cols button{width:44px;padding:0}
 .row{display:flex;gap:8px;margin-top:18px}.row button{flex:1}
-@media(max-width:719px){#app{display:block;padding:0}#app>.win{height:100%;border-radius:0;border-width:0}#app #chat{display:none}#app.open #chat{display:flex}#app.open #home{display:none}#back{display:block;color:var(--ink)}#toasts{bottom:auto;top:58px}#log{padding:12px}}
+@media(max-width:719px){#app{display:block;padding:0}#app>.win{height:100%;border-radius:0;border-width:0}#app #chat{display:none}#app.open #chat{display:flex}#app.open #home{display:none}#back{display:block}#toasts{bottom:auto;top:58px}#log{padding:12px}}
 @media(max-width:400px){#tools>button{padding:0 9px}}
 </style>
 <div id="app" hidden>
@@ -145,6 +146,7 @@ dialog .in{padding:4px 18px 18px;overflow:auto}
       <select id="st" aria-label="Meu status"><option value="on">Online</option><option value="aw">Ausente</option><option value="bz">Ocupado</option><option value="off">Invisível</option></select></div>
     </div>
     <div id="note" role="status">Conectando…</div>
+    <div id="push" hidden><span id="pushT"></span><button type="button" id="pushB">Ativar</button><button type="button" id="pushN" aria-label="Dispensar aviso">Agora não</button></div>
     <div id="list"></div>
     <p id="invite">Para chamar alguém, mande o link do app e o código de convite.</p>
   </section>
@@ -174,6 +176,7 @@ dialog .in{padding:4px 18px 18px;overflow:auto}
   <label for="pSong">Ouvindo agora</label><input id="pSong" maxlength="100" placeholder="Artista e música">
   <label>Cor do meu texto</label><div id="cols"></div>
   <label for="snd">Sons</label><select id="snd"><option value="1">Ligados</option><option value="0">Desligados</option></select>
+  <label for="ntf">Avisos com o app fechado</label><select id="ntf"><option value="0">Desligados</option><option value="1">Ligados</option></select><p id="ntfM" style="font-size:13px;color:var(--soft);margin:6px 0 0"></p>
   <div class="row"><button type="button" id="out">Sair da conta</button></div>
   <div class="row"><button type="button" id="pX">Cancelar</button><button class="go">Salvar</button></div>
 </form></dialog>
